@@ -675,30 +675,44 @@
         raffle: '아주르 트롤리 마감 시 최고의 대체 카트!',
         tip: '1~3번(X·유튜브·사진) 1분 컷 후 시연·상영회·퀴즈 중 3개 골라 6개 채우기!',
         extraHtml: `
-          <span class="box-title" style="color:var(--gold)">📘 아스오라 퀴즈 족보 &amp; 클랜 핵심 정보</span>
-          <div style="font-size:12.5px; line-height:1.55; color:#e2e8f0;">
-            <b>[스탬프 7종 미션 중 6개 완료 시 폴딩 카트]</b><br>
-            1. 공식 X 팔로우 / 2. 유튜브 구독 / 3. 부스 사진 X 게시 / 4. 게임 시연 / 5. 상영회 시청 / 6. 퀴즈1(미나토구) / 7. 퀴즈2(세이란)<br><br>
-            <b>🏙️ 퀴즈 1 · 미나토구 소녀들의 마법활동</b><br>
-            • 영지/거점: <b>미나토구 / 미나토 국제중학교</b> (특구청장이 세운 신생 중학교)<br>
-            • 멤버 3명: <b>타나카 에린</b>(일본인 신입 마법사·주인공 시점), <b>안나 M. 바텐베르크</b>(바텐베르크 가문 영애), <b>후지와라 리리아</b>(명문 후지와라 가문 영애)<br><br>
-            <b>💎 퀴즈 2 · 세이란 동우회</b><br>
-            • 영지/아지트: <b>츄오구 / 고급 주택가 빈 차고지 개조 아지트</b> (재벌가 영애 비밀 클랜)<br>
-            • 멤버 3명: <b>미츠코에 루나</b>(부동산 재벌 외동딸·서민 생활 경험·150cm), <b>케이코우 마요이</b>(재계 상위권 영애·값비싼 <b>보석 마법</b>·154cm), <b>시라누이 렌</b>(정예 <b>보디가드 겸 히트맨</b>·<b>스마트폰 메신저</b> 소통·170cm)<br><br>
-            <details style="margin-top:4px; background:rgba(15,17,26,0.45); padding:8px 10px; border-radius:8px;">
-              <summary style="cursor:pointer; font-weight:800; color:#fde047;">📝 예상 퀴즈 8문제 + 정답 펼쳐보기 ▾</summary>
-              <div style="margin-top:8px; font-size:12px; line-height:1.6;">
-                1. 미나토구 클랜 거점(학교)? → <b>미나토 국제중학교</b><br>
-                2. 미나토구 멤버 3명? → <b>타나카 에린, 안나 M. 바텐베르크, 후지와라 리리아</b><br>
-                3. 중심 시점 일본인 신입 마법사? → <b>타나카 에린</b><br>
-                4. 바텐베르크 가문 영애? → <b>안나 M. 바텐베르크</b><br>
-                5. 세이란 동우회 영지·아지트? → <b>츄오구 · 빈 차고지 개조 아지트</b><br>
-                6. 세이란 동우회 멤버 3명? → <b>미츠코에 루나, 케이코우 마요이, 시라누이 렌</b><br>
-                7. 값비싼 보석으로 마법 쓰는 캐릭터? → <b>케이코우 마요이</b><br>
-                8. 메신저로 소통하는 보디가드 겸 히트맨? → <b>시라누이 렌</b>
-              </div>
-            </details>
+          <span class="box-title" style="color:var(--gold); font-size:13px;">📘 아스오라 7종 미션 &amp; 퀴즈 족보</span>
+          <div style="text-align:center; margin:8px 0 10px;">
+            <img src="nc_missions.jpg" alt="아스오라 7종 미션 및 캐릭터" style="max-width:100%; max-height:210px; object-fit:contain; border-radius:10px; border:1px solid var(--border); cursor:zoom-in;" onclick="openZoomImg(this.src)" />
           </div>
+
+          <div style="background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.35); border-radius:10px; padding:10px 12px; margin-bottom:8px;">
+            <div style="font-weight:800; color:#7dd3fc; font-size:13px; margin-bottom:4px;">🏙️ 퀴즈 1 · 미나토구 소녀들의 마법활동</div>
+            <div style="font-size:12px; color:#cbd5e1; margin-bottom:6px;">📍 거점: <b style="color:#fff;">미나토 국제중학교</b> (미나토구)</div>
+            <div style="display:flex; flex-direction:column; gap:4px; font-size:12.5px;">
+              <div>• <b style="color:#fde047;">타나카 에린</b> — 일본인 신입 마법사 (주인공 시점)</div>
+              <div>• <b style="color:#fde047;">안나 M. 바텐베르크</b> — 바텐베르크 가문 영애</div>
+              <div>• <b style="color:#fde047;">후지와라 리리아</b> — 명문 후지와라 가문 영애</div>
+            </div>
+          </div>
+
+          <div style="background:rgba(167,139,250,0.1); border:1px solid rgba(167,139,250,0.35); border-radius:10px; padding:10px 12px; margin-bottom:8px;">
+            <div style="font-weight:800; color:#d8b4fe; font-size:13px; margin-bottom:4px;">💎 퀴즈 2 · 세이란 동우회</div>
+            <div style="font-size:12px; color:#cbd5e1; margin-bottom:6px;">📍 아지트: <b style="color:#fff;">츄오구 빈 차고지 개조 아지트</b> (재벌가 영애 클랜)</div>
+            <div style="display:flex; flex-direction:column; gap:4px; font-size:12.5px;">
+              <div>• <b style="color:#fde047;">미츠코에 루나</b> — 부동산 재벌 외동딸 · 150cm</div>
+              <div>• <b style="color:#fde047;">케이코우 마요이</b> — 값비싼 <b>보석 마법</b> · 154cm</div>
+              <div>• <b style="color:#fde047;">시라누이 렌</b> — <b>보디가드·히트맨</b> · <b>메신저 소통</b> · 170cm</div>
+            </div>
+          </div>
+
+          <details style="background:rgba(15,17,26,0.55); border:1px solid var(--border); padding:9px 11px; border-radius:10px;">
+            <summary style="cursor:pointer; font-weight:800; color:#fde047; font-size:12.5px;">📝 예상 퀴즈 8문제 + 정답 펼쳐보기 ▾</summary>
+            <div style="margin-top:8px; display:flex; flex-direction:column; gap:5px; font-size:12px; line-height:1.45;">
+              <div><b>Q1.</b> 미나토구 클랜 거점(학교)? → <b style="color:#7dd3fc;">미나토 국제중학교</b></div>
+              <div><b>Q2.</b> 미나토구 멤버 3명? → <b style="color:#7dd3fc;">에린 · 안나 · 리리아</b></div>
+              <div><b>Q3.</b> 중심 시점 신입 마법사? → <b style="color:#7dd3fc;">타나카 에린</b></div>
+              <div><b>Q4.</b> 바텐베르크 가문 영애? → <b style="color:#7dd3fc;">안나 M. 바텐베르크</b></div>
+              <div><b>Q5.</b> 세이란 동우회 아지트? → <b style="color:#d8b4fe;">츄오구 빈 차고지 개조 아지트</b></div>
+              <div><b>Q6.</b> 세이란 동우회 멤버 3명? → <b style="color:#d8b4fe;">루나 · 마요이 · 렌</b></div>
+              <div><b>Q7.</b> 보석으로 마법 쓰는 캐릭터? → <b style="color:#d8b4fe;">케이코우 마요이</b></div>
+              <div><b>Q8.</b> 메신저 소통 보디가드? → <b style="color:#d8b4fe;">시라누이 렌</b></div>
+            </div>
+          </details>
         `
       },
       {
