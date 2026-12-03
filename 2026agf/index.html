@@ -123,7 +123,7 @@
     /* Floating Zoom Controls (Bottom-Right) */
     .zoom-hud {
       position: absolute;
-      bottom: 66px;
+      bottom: 18px;
       right: 16px;
       z-index: 30;
       display: flex;
@@ -403,7 +403,7 @@
   <div class="topbar">
     <div class="nav-tabs">
       <button id="tab-map" class="nav-tab active" onclick="switchPage('map')">부스 지도</button>
-      <button id="tab-info" class="nav-tab" onclick="switchPage('info')">루트 · 상세</button>
+      <button id="tab-info" class="nav-tab" onclick="switchPage('info')">부스 목록</button>
       <button id="tab-list" class="nav-tab" onclick="switchPage('list')">47개 특전표</button>
     </div>
 
@@ -439,69 +439,22 @@
         <div id="routeBadges"></div>
       </div>
     </div>
-
-    <!-- Bottom Quick Route Bar -->
-    <div class="route-pill-bar">
-      <span class="label">🏃 금요일 8시 루트:</span>
-      <button class="r-chip" onclick="openModal('galaxy-lobby')">0. 로비 갤럭시(06:30)</button>
-      <button class="r-chip" onclick="focusBooth('azur')">1. A16 아주르</button>
-      <button class="r-chip" onclick="focusBooth('nc')">2. A33 아스오라(카트)</button>
-      <button class="r-chip" onclick="focusBooth('r02')">3. R02 갤럭시</button>
-      <button class="r-chip" onclick="focusBooth('pareidolia')">4. A14 파레이돌리아</button>
-      <button class="r-chip" onclick="focusBooth('nikke')">5. A17 니케</button>
-      <button class="r-chip" onclick="focusBooth('seoulmedia')">6. C02 피규어가챠</button>
-      <button class="r-chip" onclick="focusBooth('culture')">7. 2홀 컬쳐랜드</button>
-    </div>
   </div>
 
-  <!-- PAGE 2: Route & Booth Details -->
+  <!-- PAGE 2: Clean Booth Directory -->
   <div id="page-info" class="page scroll-page">
     <div class="container">
-      <div class="sec-title">⏱️ 금요일 오전 8시 일반 입장 추천 루트 (클릭 시 지도로 이동)</div>
-      <div class="route-grid">
-        <div class="route-card" onclick="openModal('galaxy-lobby')">
-          <span class="step-num">STEP 0 · 08:00 (입장 대기 전)</span>
-          <strong>킨텍스 로비 갤럭시 스토어</strong>
-          <p>06:30~ 대기용 웰컴 굿즈(아코디언 의자 등) 먼저 챙기고 줄 서기.</p>
-        </div>
-        <div class="route-card" style="border-top-color:#e11d48" onclick="goMapAndFocus('azur')">
-          <span class="step-num">STEP 1 · 개장 직후 최우선</span>
-          <strong>1. A16 아주르 프로밀리아</strong>
-          <p>아비 원형 가방 + 대형 트롤리 가방 + 팝콘통·키링·L홀더·카드팩·풍선.</p>
-        </div>
-        <div class="route-card" style="border-top-color:#d97706" onclick="goMapAndFocus('nc')">
-          <span class="step-num">STEP 2 · 카트 우선</span>
-          <strong>2. A33 아스트라에 오라티오</strong>
-          <p>7종 미션 중 6개 스탬프 → 영지관리회 폴딩 카트+스티커 (방문 핫팩).</p>
-        </div>
-        <div class="route-card" style="border-top-color:#0284c7" onclick="goMapAndFocus('r02')">
-          <span class="step-num">STEP 3 · 내부 3천개</span>
-          <strong>3. R02 갤럭시 리프레시존</strong>
-          <p>일 3,000개 웰컴 굿즈 + 무료 충전 + Z폴드8 추첨.</p>
-        </div>
-        <div class="route-card" style="border-top-color:#0d9488" onclick="goMapAndFocus('pareidolia')">
-          <span class="step-num">STEP 4 · 대형 가방 &amp; 돌림판</span>
-          <strong>4→5. A14 파레이돌리아 → A17 니케</strong>
-          <p>자이언트 서클백·장패드 챙기고 바로 옆 니케 4주년 메달 돌림판.</p>
-        </div>
-        <div class="route-card" style="border-top-color:#7c3aed" onclick="goMapAndFocus('seoulmedia')">
-          <span class="step-num">STEP 5 · 하단 마무리</span>
-          <strong>6→7. C02 피규어가챠 → 2홀 컬쳐랜드</strong>
-          <p>서울미디어 꽝 없는 가챠 → 2홀 출구 컬쳐랜드(남아있으면 수령).</p>
-        </div>
-      </div>
-
-      <div class="sec-title">🎁 전체 부스 상세 리스트 &amp; 체크리스트</div>
+      <div class="sec-title">전체 부스 목록</div>
       <div class="controls">
         <div class="tabs">
-          <button class="tab-btn active" onclick="filterCategory('all', this)">전체 보기</button>
-          <button class="tab-btn" onclick="filterCategory('starred', this)">★ 찜한 부스</button>
-          <button class="tab-btn" onclick="filterCategory('tier1', this)">🔥 최우선</button>
-          <button class="tab-btn" onclick="filterCategory('bag', this)">🛍️ 가방·카트</button>
-          <button class="tab-btn" onclick="filterCategory('raffle', this)">🏆 추첨·가챠</button>
-          <button class="tab-btn" onclick="filterCategory('easy', this)">⚡ 간단 방문</button>
+          <button class="tab-btn active" onclick="filterCategory('all', this)">전체</button>
+          <button class="tab-btn" onclick="filterCategory('starred', this)">★ 찜</button>
+          <button class="tab-btn" onclick="filterCategory('tier1', this)">최우선</button>
+          <button class="tab-btn" onclick="filterCategory('bag', this)">가방·카트</button>
+          <button class="tab-btn" onclick="filterCategory('raffle', this)">추첨·가챠</button>
+          <button class="tab-btn" onclick="filterCategory('easy', this)">간단 방문</button>
         </div>
-        <input type="text" id="searchInput" class="search-box" placeholder="부스명·경품 검색..." oninput="renderCards()" />
+        <input type="text" id="searchInput" class="search-box" placeholder="부스명, 경품 검색..." oninput="renderCards()" />
       </div>
       <div id="cardGrid" class="card-grid"></div>
     </div>
