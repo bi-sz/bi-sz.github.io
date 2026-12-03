@@ -482,7 +482,7 @@
         <div id="overlayLayer"></div>
         <svg id="routeSvg" class="route-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
           <polyline
-            points="55.4,32.5 29.0,91.5 39.4,44.0 49.3,44.8 69.3,29.2 38.8,9.0 15.1,79.5"
+            points="55.4,32.5 38.8,9.0 39.4,44.0 49.3,44.8 69.3,29.2 15.1,79.5 29.0,91.5"
             fill="none" stroke="rgba(225, 29, 72, 0.55)" stroke-width="0.42" stroke-dasharray="1.1 0.7" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
         <div id="routeBadges"></div>
@@ -494,12 +494,12 @@
       <span class="label">🏃 금요일 8시 루트:</span>
       <button class="r-chip" onclick="openModal('galaxy-lobby')">0. 로비 갤럭시(06:30)</button>
       <button class="r-chip" onclick="focusBooth('azur')">1. A16 아주르</button>
-      <button class="r-chip" onclick="focusBooth('culture')">2. 2홀 컬쳐랜드</button>
+      <button class="r-chip" onclick="focusBooth('nc')">2. A33 아스오라(카트)</button>
       <button class="r-chip" onclick="focusBooth('r02')">3. R02 갤럭시</button>
       <button class="r-chip" onclick="focusBooth('pareidolia')">4. A14 파레이돌리아</button>
       <button class="r-chip" onclick="focusBooth('nikke')">5. A17 니케</button>
-      <button class="r-chip" onclick="focusBooth('nc')">6. A33 아스오라</button>
-      <button class="r-chip" onclick="focusBooth('seoulmedia')">7. C02 피규어가챠</button>
+      <button class="r-chip" onclick="focusBooth('seoulmedia')">6. C02 피규어가챠</button>
+      <button class="r-chip" onclick="focusBooth('culture')">7. 2홀 컬쳐랜드</button>
     </div>
   </div>
 
@@ -518,25 +518,25 @@
           <strong>1. A16 아주르 프로밀리아</strong>
           <p>아비 원형 가방 + 대형 트롤리 가방 + 팝콘통·키링·L홀더·카드팩·풍선.</p>
         </div>
-        <div class="route-card" style="border-top-color:#059669" onclick="goMapAndFocus('culture')">
-          <span class="step-num">STEP 2 · 현금성</span>
-          <strong>2. 2홀 출구 앞 컬쳐랜드</strong>
-          <p>약 3분 설문 + 스태프 확인 → 컬쳐랜드 5,000원권.</p>
+        <div class="route-card" style="border-top-color:#d97706" onclick="goMapAndFocus('nc')">
+          <span class="step-num">STEP 2 · 카트 우선</span>
+          <strong>2. A33 아스트라에 오라티오</strong>
+          <p>7종 미션 중 6개 스탬프 → 영지관리회 폴딩 카트+스티커 (방문 핫팩).</p>
         </div>
         <div class="route-card" style="border-top-color:#0284c7" onclick="goMapAndFocus('r02')">
           <span class="step-num">STEP 3 · 내부 3천개</span>
           <strong>3. R02 갤럭시 리프레시존</strong>
           <p>일 3,000개 웰컴 굿즈 + 무료 충전 + Z폴드8 추첨.</p>
         </div>
-        <div class="route-card" style="border-top-color:#d97706" onclick="goMapAndFocus('pareidolia')">
+        <div class="route-card" style="border-top-color:#0d9488" onclick="goMapAndFocus('pareidolia')">
           <span class="step-num">STEP 4 · 대형 가방 &amp; 돌림판</span>
           <strong>4→5. A14 파레이돌리아 → A17 니케</strong>
           <p>자이언트 서클백·장패드 챙기고 바로 옆 니케 4주년 메달 돌림판.</p>
         </div>
-        <div class="route-card" style="border-top-color:#7c3aed" onclick="goMapAndFocus('nc')">
-          <span class="step-num">STEP 5 · 오후 여유 코스</span>
-          <strong>6→7. A33 아스오라 → C02 가챠</strong>
-          <p>아스오라 핫팩·폴딩카트 → 서울미디어코믹스 꽝 없는 피규어 가챠.</p>
+        <div class="route-card" style="border-top-color:#7c3aed" onclick="goMapAndFocus('seoulmedia')">
+          <span class="step-num">STEP 5 · 하단 마무리</span>
+          <strong>6→7. C02 피규어가챠 → 2홀 컬쳐랜드</strong>
+          <p>서울미디어 꽝 없는 가챠 → 2홀 출구 컬쳐랜드(남아있으면 수령).</p>
         </div>
       </div>
 
@@ -627,7 +627,7 @@
         tip: '개장 직후 무조건 1순위로 직행!'
       },
       {
-        id: 'culture', code: '2홀 출구 앞', type: 't-cash', compact: true, routeOrder: 2,
+        id: 'culture', code: '2홀 출구 앞', type: 't-cash', compact: true, routeOrder: 7,
         left: 24.5, top: 89.2, width: 9.0, height: 5.2,
         title: '2홀 출구 앞 컬쳐랜드',
         gift: '3분 설문 → 5,000원권',
@@ -672,7 +672,7 @@
         tip: 'A16·A14와 인접.'
       },
       {
-        id: 'nc', code: 'A33', type: 't-bag', routeOrder: 6,
+        id: 'nc', code: 'A33', type: 't-bag', routeOrder: 2,
         left: 29.5, top: 5.9, width: 18.6, height: 6.3,
         title: 'A33 아스트라에 오라티오 (NC)',
         gift: '방문: 핫팩·호외신문 / 스탬프 4개 굿즈4종 · 5개 명함케이스 · 6개 폴딩 카트+스티커',
@@ -684,7 +684,7 @@
         tip: '방문 핫팩만 챙겨도 이득.'
       },
       {
-        id: 'seoulmedia', code: 'C02', type: 't-raffle', routeOrder: 7,
+        id: 'seoulmedia', code: 'C02', type: 't-raffle', routeOrder: 6,
         left: 12.3, top: 76.4, width: 5.7, height: 6.3,
         title: 'C02 서울미디어',
         gift: '꽝 없는 가챠<br>1등 피규어!',
