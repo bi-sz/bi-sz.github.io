@@ -583,6 +583,7 @@
         <span class="box-title" style="color:var(--green)">💡 현장 꿀팁</span>
         <div id="mTip"></div>
       </div>
+      <div id="mExtraWrap" class="box" style="display:none;"></div>
       <div class="modal-foot">
         <label class="check-label">
           <input type="checkbox" id="mCheck" onchange="toggleDoneFromModal()" />
@@ -672,7 +673,33 @@
         sub: '최상단 대형 부스 · 폴딩 카트',
         freebies: ['방문만 해도: <b>핫팩 · 호외신문</b> 증정', '스탬프 4개 굿즈 4종 / 5개 명함 케이스 / <b>6개 폴딩 카트+스티커</b>'],
         raffle: '아주르 트롤리 마감 시 최고의 대체 카트!',
-        tip: '방문 핫팩만 챙겨도 이득.'
+        tip: '1~3번(X·유튜브·사진) 1분 컷 후 시연·상영회·퀴즈 중 3개 골라 6개 채우기!',
+        extraHtml: `
+          <span class="box-title" style="color:var(--gold)">📘 아스오라 퀴즈 족보 &amp; 클랜 핵심 정보</span>
+          <div style="font-size:12.5px; line-height:1.55; color:#e2e8f0;">
+            <b>[스탬프 7종 미션 중 6개 완료 시 폴딩 카트]</b><br>
+            1. 공식 X 팔로우 / 2. 유튜브 구독 / 3. 부스 사진 X 게시 / 4. 게임 시연 / 5. 상영회 시청 / 6. 퀴즈1(미나토구) / 7. 퀴즈2(세이란)<br><br>
+            <b>🏙️ 퀴즈 1 · 미나토구 소녀들의 마법활동</b><br>
+            • 영지/거점: <b>미나토구 / 미나토 국제중학교</b> (특구청장이 세운 신생 중학교)<br>
+            • 멤버 3명: <b>타나카 에린</b>(일본인 신입 마법사·주인공 시점), <b>안나 M. 바텐베르크</b>(바텐베르크 가문 영애), <b>후지와라 리리아</b>(명문 후지와라 가문 영애)<br><br>
+            <b>💎 퀴즈 2 · 세이란 동우회</b><br>
+            • 영지/아지트: <b>츄오구 / 고급 주택가 빈 차고지 개조 아지트</b> (재벌가 영애 비밀 클랜)<br>
+            • 멤버 3명: <b>미츠코에 루나</b>(부동산 재벌 외동딸·서민 생활 경험·150cm), <b>케이코우 마요이</b>(재계 상위권 영애·값비싼 <b>보석 마법</b>·154cm), <b>시라누이 렌</b>(정예 <b>보디가드 겸 히트맨</b>·<b>스마트폰 메신저</b> 소통·170cm)<br><br>
+            <details style="margin-top:4px; background:rgba(15,17,26,0.45); padding:8px 10px; border-radius:8px;">
+              <summary style="cursor:pointer; font-weight:800; color:#fde047;">📝 예상 퀴즈 8문제 + 정답 펼쳐보기 ▾</summary>
+              <div style="margin-top:8px; font-size:12px; line-height:1.6;">
+                1. 미나토구 클랜 거점(학교)? → <b>미나토 국제중학교</b><br>
+                2. 미나토구 멤버 3명? → <b>타나카 에린, 안나 M. 바텐베르크, 후지와라 리리아</b><br>
+                3. 중심 시점 일본인 신입 마법사? → <b>타나카 에린</b><br>
+                4. 바텐베르크 가문 영애? → <b>안나 M. 바텐베르크</b><br>
+                5. 세이란 동우회 영지·아지트? → <b>츄오구 · 빈 차고지 개조 아지트</b><br>
+                6. 세이란 동우회 멤버 3명? → <b>미츠코에 루나, 케이코우 마요이, 시라누이 렌</b><br>
+                7. 값비싼 보석으로 마법 쓰는 캐릭터? → <b>케이코우 마요이</b><br>
+                8. 메신저로 소통하는 보디가드 겸 히트맨? → <b>시라누이 렌</b>
+              </div>
+            </details>
+          </div>
+        `
       },
       {
         id: 'seoulmedia', code: 'C02', type: 't-raffle', routeOrder: 6,
@@ -1300,6 +1327,13 @@
       document.getElementById('mFreebies').innerHTML = b.freebies.map(f => `<li>${f}</li>`).join('');
       document.getElementById('mRaffle').innerHTML = b.raffle;
       document.getElementById('mTip').innerHTML = b.tip;
+      const extraWrap = document.getElementById('mExtraWrap');
+      if (b.extraHtml) {
+        extraWrap.innerHTML = b.extraHtml;
+        extraWrap.style.display = 'block';
+      } else {
+        extraWrap.style.display = 'none';
+      }
       document.getElementById('mCheck').checked = doneSet.has(id);
       updateModalStarBtn();
       document.getElementById('modalBackdrop').classList.add('open');
