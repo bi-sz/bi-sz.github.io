@@ -1,0 +1,1038 @@
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AGF 2026 부스 특전 지도 &amp; 오픈런 루트</title>
+  <style>
+    :root {
+      --bg: #0f111a;
+      --surface: #181c2a;
+      --surface-2: #22273a;
+      --border: #2e354d;
+      --text: #eef1f8;
+      --muted: #9aa3bd;
+      --accent: #6c8cff;
+      --accent-2: #ff5c8a;
+      --gold: #f6c453;
+      --green: #3ddc97;
+      --cyan: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    /* Top Bar with Main Page Tabs */
+    .topbar {
+      height: 52px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 30;
+      position: relative;
+    }
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-tab {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .nav-tab:hover { color: #fff; background: var(--surface-2); }
+    .nav-tab.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+    }
+    .btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--accent); color: #fff; }
+    .btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn.gold-active { background: #d97706; border-color: #fde047; color: #fff; }
+    .zoom-label { font-size: 12px; color: var(--muted); min-width: 40px; text-align: center; font-weight: 700; }
+
+    /* Page Views */
+    .page {
+      display: none;
+      width: 100vw;
+      height: calc(100vh - 52px);
+    }
+    .page.active { display: block; }
+    .page.scroll-page {
+      overflow-y: auto;
+      padding: 20px 18px 60px;
+    }
+    .container { max-width: 1120px; margin: 0 auto; }
+
+    /* Fullscreen Map Viewport */
+    .viewport {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #ffffff;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+    .viewport:active { cursor: grabbing; }
+    .stage {
+      position: absolute;
+      top: 0; left: 0;
+      transform-origin: 0 0;
+      width: 1600px;
+    }
+    .stage img { width: 100%; height: auto; display: block; pointer-events: none; }
+
+    /* SVG Route Line Layer */
+    .route-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 15;
+    }
+    .route-badge {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #ef4444;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2.5px solid #fde047;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.55);
+      pointer-events: none;
+      z-index: 22;
+    }
+
+    /* In-Box Booth Overlays - Preserve Original Map Colors */
+    .booth-box {
+      position: absolute;
+      border-radius: 4px;
+      padding: 3px 4px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      color: #fff;
+      background: rgba(15, 17, 26, 0.36);
+      border: 1.2px solid rgba(255, 255, 255, 0.65);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92), 0 0 6px rgba(0, 0, 0, 0.85);
+      overflow: hidden;
+      line-height: 1.18;
+      z-index: 10;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+    }
+    .booth-box:hover {
+      z-index: 25;
+      transform: scale(1.06);
+      background: rgba(15, 17, 26, 0.78);
+      box-shadow: 0 0 0 2px var(--gold), 0 6px 16px rgba(0,0,0,0.45);
+    }
+    .booth-box.t-hot { background: rgba(15, 17, 26, 0.42); border: 2.5px solid #fde047; box-shadow: 0 0 10px rgba(253, 224, 71, 0.55); }
+    .booth-box.t-cash { background: rgba(5, 150, 105, 0.82); border: 2px solid #fde047; }
+    .booth-box.t-galaxy { background: rgba(15, 17, 26, 0.38); border: 2px solid #7dd3fc; }
+    .booth-box.t-bag { background: rgba(15, 17, 26, 0.38); border: 2px solid #fde68a; }
+    .booth-box.t-raffle { background: rgba(15, 17, 26, 0.36); border: 1.5px solid rgba(255, 255, 255, 0.8); }
+    .booth-box.t-other { background: rgba(15, 17, 26, 0.28); border: 1px solid rgba(255, 255, 255, 0.55); }
+    .booth-box.done { opacity: 0.42; filter: grayscale(0.6); }
+    .b-title { font-size: 11px; font-weight: 800; color: #fff; margin-bottom: 1px; }
+    .b-gift { font-size: 9.5px; font-weight: 600; color: #fef08a; }
+    .booth-box.compact .b-title { font-size: 9.5px; }
+    .booth-box.compact .b-gift { font-size: 8.2px; }
+
+    /* Bottom Floating Route Bar */
+    .route-pill-bar {
+      position: fixed;
+      bottom: 14px;
+      left: 14px;
+      z-index: 25;
+      background: rgba(24, 28, 42, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      max-width: calc(100vw - 28px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    .route-pill-bar .label { font-size: 11.5px; font-weight: 800; color: var(--gold); margin-right: 4px; }
+    .r-chip {
+      font-size: 11.5px; font-weight: 700; padding: 4px 8px; border-radius: 7px;
+      background: var(--surface-2); color: #fff; border: 1px solid var(--border); cursor: pointer;
+    }
+    .r-chip:hover { border-color: var(--gold); color: var(--gold); }
+
+    /* Info Page Styles */
+    .sec-title { font-size: 18px; font-weight: 800; margin: 20px 0 12px; }
+    .sec-title:first-child { margin-top: 0; }
+    .route-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px;
+    }
+    .route-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; border-top: 3px solid var(--accent); cursor: pointer;
+    }
+    .route-card:hover { border-color: var(--gold); }
+    .route-card .step-num { font-size: 11.5px; font-weight: 800; color: var(--gold); display: block; margin-bottom: 4px; }
+    .route-card strong { display: block; font-size: 15px; margin-bottom: 4px; }
+    .route-card p { font-size: 12.5px; color: var(--muted); }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; margin: 16px 0 14px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tab-btn {
+      background: var(--surface); color: var(--muted); border: 1px solid var(--border);
+      padding: 7px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .search-box {
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      padding: 8px 12px; border-radius: 10px; font-size: 13px; min-width: 220px; outline: none;
+    }
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px 16px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .card.done { opacity: 0.52; }
+    .card-top { display: flex; align-items: center; justify-content: space-between; }
+    .card-code {
+      font-size: 11.5px; font-weight: 800; padding: 3px 8px; border-radius: 6px;
+      background: var(--surface-2); color: var(--cyan); border: 1px solid var(--border);
+    }
+    .card h3 { font-size: 16px; font-weight: 800; }
+    .card ul { padding-left: 16px; font-size: 13px; color: #d9dfef; }
+    .card li { margin-bottom: 3px; }
+    .card-foot {
+      margin-top: auto; padding-top: 8px; border-top: 1px dashed var(--border);
+      display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65);
+      z-index: 50; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      max-width: 460px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 18px 20px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.6);
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .modal-code { font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 6px; background: #e11d48; color: #fff; }
+    .modal h2 { font-size: 19px; font-weight: 800; margin-bottom: 4px; }
+    .modal .sub { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; }
+    .modal .box { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; font-size: 13px; }
+    .modal .box-title { font-size: 11.5px; font-weight: 700; color: #38bdf8; display: block; margin-bottom: 4px; }
+    .modal ul { padding-left: 16px; }
+    .modal li { margin-bottom: 3px; }
+    .modal-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
+    .check-label { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; font-size: 13px; font-weight: 700; }
+    .check-label input { width: 17px; height: 17px; accent-color: var(--green); }
+
+    .img-modal {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.92);
+      z-index: 60; padding: 16px; overflow: auto; align-items: center; justify-content: center;
+    }
+    .img-modal.open { display: flex; }
+    .img-modal img { max-width: 96vw; max-height: 94vh; border-radius: 10px; cursor: zoom-out; }
+  </style>
+</head>
+<body>
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div class="nav-tabs">
+      <button id="tab-map" class="nav-tab active" onclick="switchPage('map')">🗺️ 전체화면 지도</button>
+      <button id="tab-info" class="nav-tab" onclick="switchPage('info')">🏃 루트 &amp; 부스 상세</button>
+      <button id="tab-list" class="nav-tab" onclick="switchPage('list')">📋 47개 원본표</button>
+    </div>
+
+    <div id="mapTools" class="toolbar-group">
+      <button class="btn" onclick="zoomBy(1.25)">＋ 확대</button>
+      <span id="zoomLabel" class="zoom-label">100%</span>
+      <button class="btn" onclick="zoomBy(0.8)">－ 축소</button>
+      <button class="btn" onclick="fitToScreen()">↺ 꽉 채우기</button>
+      <button id="toggleRouteBtn" class="btn gold-active" onclick="toggleRoute()">🚩 루트 선 ON</button>
+      <button id="toggleOverlayBtn" class="btn active" onclick="toggleOverlay()">🏷️ 부스명 ON</button>
+    </div>
+  </div>
+
+  <!-- PAGE 1: Fullscreen Map -->
+  <div id="page-map" class="page active">
+    <div id="viewport" class="viewport">
+      <div id="stage" class="stage">
+        <img id="mapImg" src="agf2026_map.jpg" alt="AGF 2026 공식 배치도" draggable="false" />
+        <div id="overlayLayer"></div>
+        <!-- Route Path Lines & Numbered Badges -->
+        <svg id="routeSvg" class="route-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <defs>
+            <marker id="routeArrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3.5" markerHeight="3.5" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444"/>
+            </marker>
+          </defs>
+          <!-- 1(A16) -> 2(2홀 컬쳐랜드) -> 3(R02) -> 4(A14) -> 5(A17) -> 6(A33) -> 7(C02) -->
+          <polyline
+            points="55.4,32.5 29.0,91.5 39.4,44.0 49.3,44.8 69.3,29.2 38.8,9.0 15.1,79.5"
+            fill="none" stroke="#fde047" stroke-width="0.65" stroke-dasharray="1.4 0.8" stroke-linecap="round" stroke-linejoin="round" />
+          <polyline
+            points="55.4,32.5 29.0,91.5 39.4,44.0 49.3,44.8 69.3,29.2 38.8,9.0 15.1,79.5"
+            fill="none" stroke="#ef4444" stroke-width="0.32" stroke-dasharray="1.4 0.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <div id="routeBadges"></div>
+      </div>
+    </div>
+
+    <div class="route-pill-bar">
+      <span class="label">🏃 금요일 8시 루트:</span>
+      <button class="r-chip" onclick="openModal('galaxy-lobby')">0. 로비 갤럭시(06:30)</button>
+      <button class="r-chip" onclick="focusBooth('azur')">1. A16 아주르</button>
+      <button class="r-chip" onclick="focusBooth('culture')">2. 2홀 컬쳐랜드</button>
+      <button class="r-chip" onclick="focusBooth('r02')">3. R02 갤럭시</button>
+      <button class="r-chip" onclick="focusBooth('pareidolia')">4. A14 파레이돌리아</button>
+      <button class="r-chip" onclick="focusBooth('nikke')">5. A17 니케</button>
+      <button class="r-chip" onclick="focusBooth('nc')">6. A33 아스오라</button>
+      <button class="r-chip" onclick="focusBooth('seoulmedia')">7. C02 피규어가챠</button>
+    </div>
+  </div>
+
+  <!-- PAGE 2: Route & Booth Details -->
+  <div id="page-info" class="page scroll-page">
+    <div class="container">
+      <div class="sec-title">⏱️ 금요일 오전 8시 일반 입장 추천 루트 (클릭 시 지도로 이동)</div>
+      <div class="route-grid">
+        <div class="route-card" onclick="openModal('galaxy-lobby')">
+          <span class="step-num">STEP 0 · 08:00 (입장 대기 전)</span>
+          <strong>킨텍스 로비 갤럭시 스토어</strong>
+          <p>06:30~ 대기용 웰컴 굿즈(아코디언 의자 등) 먼저 챙기고 줄 서기.</p>
+        </div>
+        <div class="route-card" style="border-top-color:#e11d48" onclick="goMapAndFocus('azur')">
+          <span class="step-num">STEP 1 · 개장 직후 최우선</span>
+          <strong>1. A16 아주르 프로밀리아</strong>
+          <p>아비 원형 가방 + 대형 트롤리 가방 + 팝콘통·키링·L홀더·카드팩·풍선.</p>
+        </div>
+        <div class="route-card" style="border-top-color:#059669" onclick="goMapAndFocus('culture')">
+          <span class="step-num">STEP 2 · 현금성</span>
+          <strong>2. 2홀 출구 앞 컬쳐랜드</strong>
+          <p>약 3분 설문 + 스태프 확인 → 컬쳐랜드 5,000원권.</p>
+        </div>
+        <div class="route-card" style="border-top-color:#0284c7" onclick="goMapAndFocus('r02')">
+          <span class="step-num">STEP 3 · 내부 3천개</span>
+          <strong>3. R02 갤럭시 리프레시존</strong>
+          <p>일 3,000개 웰컴 굿즈 + 무료 충전 + Z폴드8 추첨.</p>
+        </div>
+        <div class="route-card" style="border-top-color:#d97706" onclick="goMapAndFocus('pareidolia')">
+          <span class="step-num">STEP 4 · 대형 가방 &amp; 돌림판</span>
+          <strong>4→5. A14 파레이돌리아 → A17 니케</strong>
+          <p>자이언트 서클백·장패드 챙기고 바로 옆 니케 4주년 메달 돌림판.</p>
+        </div>
+        <div class="route-card" style="border-top-color:#7c3aed" onclick="goMapAndFocus('nc')">
+          <span class="step-num">STEP 5 · 오후 여유 코스</span>
+          <strong>6→7. A33 아스오라 → C02 가챠</strong>
+          <p>아스오라 핫팩·폴딩카트 → 서울미디어코믹스 꽝 없는 피규어 가챠.</p>
+        </div>
+      </div>
+
+      <div class="sec-title">🎁 전체 부스 상세 리스트 &amp; 체크리스트</div>
+      <div class="controls">
+        <div class="tabs">
+          <button class="tab-btn active" onclick="filterCategory('all', this)">전체 보기</button>
+          <button class="tab-btn" onclick="filterCategory('tier1', this)">🔥 최우선</button>
+          <button class="tab-btn" onclick="filterCategory('bag', this)">🛍️ 대형 가방·카트</button>
+          <button class="tab-btn" onclick="filterCategory('raffle', this)">🏆 추첨·가챠</button>
+          <button class="tab-btn" onclick="filterCategory('easy', this)">⚡ 간단 방문</button>
+        </div>
+        <input type="text" id="searchInput" class="search-box" placeholder="부스명·경품 검색..." oninput="renderCards()" />
+      </div>
+      <div id="cardGrid" class="card-grid"></div>
+    </div>
+  </div>
+
+  <!-- PAGE 3: 47-item Reference Image -->
+  <div id="page-list" class="page scroll-page">
+    <div class="container" style="text-align:center;">
+      <div class="sec-title" style="text-align:left;">📋 AGF 2026 부스 방문 특전 · 참여 특전 모음 (47개 항목 · 클릭 시 확대)</div>
+      <img src="agf2026_list.jpg" alt="AGF 2026 47개 부스 특전 모음" style="max-width:100%; border-radius:12px; border:1px solid var(--border); cursor:zoom-in;" onclick="openZoomImg(this.src)" />
+    </div>
+  </div>
+
+  <!-- Booth Detail Modal -->
+  <div id="modalBackdrop" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal">
+      <div class="modal-head">
+        <span id="mCode" class="modal-code">A16</span>
+        <button class="btn" onclick="closeModal()">✕ 닫기</button>
+      </div>
+      <h2 id="mName">아주르 프로밀리아</h2>
+      <p id="mSub" class="sub"></p>
+      <div id="mImgWrap" style="display:none; margin-bottom:10px;">
+        <img id="mImg" src="" alt="부스 증정품 이미지" style="width:100%; border-radius:10px; border:1px solid var(--border); cursor:zoom-in;" onclick="openZoomImg(this.src)" />
+      </div>
+      <div class="box">
+        <span class="box-title">🎁 무료 증정품 / 참여 조건</span>
+        <ul id="mFreebies"></ul>
+      </div>
+      <div class="box">
+        <span class="box-title" style="color:var(--gold)">🏆 추첨 · 핵심 포인트</span>
+        <div id="mRaffle"></div>
+      </div>
+      <div class="box">
+        <span class="box-title" style="color:var(--green)">💡 현장 꿀팁</span>
+        <div id="mTip"></div>
+      </div>
+      <div class="modal-foot">
+        <label class="check-label">
+          <input type="checkbox" id="mCheck" onchange="toggleDoneFromModal()" />
+          방문 완료 체크
+        </label>
+        <button class="btn active" onclick="closeModal()">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full Image Lightbox -->
+  <div id="imgModal" class="img-modal" onclick="closeZoomImg()">
+    <img id="imgModalSrc" src="" alt="확대 이미지" />
+  </div>
+
+  <script>
+    const BOOTHS = [
+      {
+        id: 'azur', code: 'A16', type: 't-hot', routeOrder: 1,
+        left: 50.8, top: 28.5, width: 9.3, height: 8.1,
+        title: 'A16 아주르 프로밀리아',
+        gift: '아비 원형가방 · 대형 트롤리가방<br>팝콘통·키링·L홀더·카드팩·풍선',
+        image: 'azur_rewards.jpg',
+        categories: ['tier1', 'bag', 'raffle'],
+        sub: '넥슨 · 스탬프 랠리 & 추가 미션',
+        freebies: [
+          '미션1·2(로그인/SNS): <b>인게임 쿠폰·뽑기권, 팝콘&amp;팝콘통</b>',
+          '체험1·2(볼링/해머): <b>아크릴 키링(2종 랜덤), L홀더</b>',
+          '추가1·2(로그인/SNS업로드): <b>프로모 카드팩, 배추닭 미니풍선</b>',
+          '기본 완주: <b>아비 원형 가방</b> / 추가까지 완주: <b>대형 트롤리 가방</b>'
+        ],
+        raffle: '매일 17:00 럭키드로우: <b>갤럭시 S26 울트라</b>, 캐릭터 쿠션 등',
+        tip: '개장 직후 무조건 1순위로 직행!'
+      },
+      {
+        id: 'culture', code: '2홀 출구 앞', type: 't-cash', compact: true, routeOrder: 2,
+        left: 24.5, top: 89.2, width: 9.0, height: 5.2,
+        title: '2홀 출구 앞 컬쳐랜드',
+        gift: '3분 설문 → 5,000원권',
+        categories: ['tier1', 'easy'],
+        sub: 'AGF 운영진 설문 이벤트',
+        freebies: ['약 3분 설문 + 스태프 확인 시 <b>컬쳐랜드 5,000원권</b>'],
+        raffle: '현금성 최고 가성비 특전',
+        tip: '아주르 끝내자마자 2홀 출구 앞 잔여 수량 확인!'
+      },
+      {
+        id: 'r02', code: 'R02', type: 't-galaxy', compact: true, routeOrder: 3,
+        left: 37.1, top: 40.9, width: 4.6, height: 6.3,
+        title: 'R02 갤럭시',
+        gift: '일 3천개 웰컴굿즈<br>충전·Z폴드8',
+        categories: ['tier1', 'raffle'],
+        sub: 'A16에서 가장 가까운 리프레시존',
+        freebies: ['방문 시 <b>웰컴 굿즈 일 3,000개 한정</b> 증정', '무료 스마트폰 충전 & 휴식 공간'],
+        raffle: '스페셜 프로모션 추첨: <b>갤럭시 Z 폴드8</b>, 기프트카드 등',
+        tip: 'R01·R02·R03 중 동선상 가장 가까운 곳 이용!'
+      },
+      {
+        id: 'pareidolia', code: 'A14', type: 't-bag', routeOrder: 4,
+        left: 44.6, top: 40.9, width: 9.3, height: 7.7,
+        title: 'A14 파레이돌리아',
+        gift: '자이언트 서클백 · L홀더<br>완주 시 장패드·키링',
+        categories: ['bag'],
+        sub: 'A16 바로 아래 · 대형 가방',
+        freebies: ['인증(센터장 등록 / X·유튜브 구독): <b>자이언트 서클백 · L홀더</b>', '스탬프(시연+가위바위보+미니게임): <b>아크릴 키링·박스 티슈 / 완주 시 장패드</b>'],
+        raffle: '완주 보상 장패드까지 실속 구성',
+        tip: 'R02 바로 옆이라 동선 최고.'
+      },
+      {
+        id: 'nikke', code: 'A17', type: 't-raffle', routeOrder: 5,
+        left: 66.2, top: 25.4, width: 6.2, height: 7.5,
+        title: 'A17 니케',
+        gift: '돌림판: 4주년 메달<br>아크릴·캔뱃지',
+        image: 'nikke.jpg',
+        categories: ['raffle'],
+        sub: 'A16 아주르 바로 오른쪽',
+        freebies: ['지휘관·공식 채널·부스 사진 인증 3개 → 돌림판', '<b>캔뱃지 · 아크릴 · 4주년 메달</b> 중 1종'],
+        raffle: '퀴즈쇼 정답자 아크릴 스탠드 3종',
+        tip: 'A16·A14와 인접.'
+      },
+      {
+        id: 'nc', code: 'A33', type: 't-bag', routeOrder: 6,
+        left: 29.5, top: 5.9, width: 18.6, height: 6.3,
+        title: 'A33 아스트라에 오라티오 (NC)',
+        gift: '방문: 핫팩·호외신문 / 스탬프 4개 굿즈4종 · 5개 명함케이스 · 6개 폴딩 카트+스티커',
+        image: 'nc.jpg',
+        categories: ['bag', 'easy'],
+        sub: '최상단 대형 부스 · 폴딩 카트',
+        freebies: ['방문만 해도: <b>핫팩 · 호외신문</b> 증정', '스탬프 4개 굿즈 4종 / 5개 명함 케이스 / <b>6개 폴딩 카트+스티커</b>'],
+        raffle: '아주르 트롤리 마감 시 최고의 대체 카트!',
+        tip: '방문 핫팩만 챙겨도 이득.'
+      },
+      {
+        id: 'seoulmedia', code: 'C02', type: 't-raffle', routeOrder: 7,
+        left: 12.3, top: 76.4, width: 5.7, height: 6.3,
+        title: 'C02 서울미디어',
+        gift: '꽝 없는 가챠<br>1등 피규어!',
+        categories: ['raffle', 'easy'],
+        sub: '1~2홀 하단 · 비게임 최고 가성비',
+        freebies: ['네이버 스토어 찜 + X 또는 인스타 팔로우 → <b>꽝 없는 가챠 1회</b>'],
+        raffle: '<b>1등 피규어 증정!</b>',
+        tip: '2홀 컬쳐랜드랑 가까움.'
+      },
+      {
+        id: 'smilegate', code: 'A11', type: 't-raffle', compact: true,
+        left: 3.4, top: 36.8, width: 3.1, height: 18.8,
+        title: 'A11<br>미래시<br>카제나',
+        gift: '스위치2<br>추첨<br>키링·포카',
+        image: 'smilegate.jpg',
+        categories: ['raffle'],
+        sub: '스마일게이트 · 스위치 2 추첨',
+        freebies: ['미래시: 방문 특별 리플릿 / 스탬프 <b>캔배지·행운 키링</b>', '카제나: 스탬프 <b>포토카드 5장·쿠폰·추천권 / 응원봉 일 50개</b>'],
+        raffle: '미래시 추첨: <b>닌텐도 스위치 2</b> 등 고가 경품!',
+        tip: 'A12 브라운더스트2 바로 왼쪽.'
+      },
+      {
+        id: 'bd2', code: 'A12', type: 't-raffle',
+        left: 9.2, top: 36.8, width: 9.4, height: 9.5,
+        title: 'A12 브라운더스트2',
+        gift: '달력·성공선물·크레인<br>VIP 선물·등신대',
+        categories: ['raffle'],
+        sub: '인증·미니게임·VIP 선물',
+        freebies: ['공식 채널 1곳 인증/미니게임/VIP 인증: <b>달력·성공 선물·VIP 선물·크레인</b>'],
+        raffle: '12/6 피날레 후 등신대 이벤트',
+        tip: 'A11 미래시 바로 오른쪽.'
+      },
+      {
+        id: 'r01', code: 'R01', type: 't-galaxy', compact: true,
+        left: 13.4, top: 63.1, width: 4.5, height: 6.3,
+        title: 'R01 갤럭시',
+        gift: '일 3천개<br>웰컴굿즈·충전',
+        categories: ['tier1'],
+        sub: '1~2홀 리프레시존',
+        freebies: ['일 3,000개 한정 웰컴 굿즈 · 무료 충전 (R01~R03 동일 혜택)'],
+        raffle: '갤럭시 Z 폴드8 등 프로모션 추첨',
+        tip: 'FGO·C02 서울미디어코믹스 근처.'
+      },
+      {
+        id: 'r03', code: 'R03', type: 't-galaxy', compact: true,
+        left: 66.4, top: 65.2, width: 4.6, height: 6.3,
+        title: 'R03 갤럭시',
+        gift: '일 3천개<br>웰컴굿즈·충전',
+        categories: ['tier1'],
+        sub: '4홀 리프레시존',
+        freebies: ['일 3,000개 한정 웰컴 굿즈 · 무료 충전 (R01~R03 동일 혜택)'],
+        raffle: '갤럭시 Z 폴드8 등 프로모션 추첨',
+        tip: 'A04 스텔라소라·A10 트릭컬 근처.'
+      },
+      {
+        id: 'fgo', code: 'A06', type: 't-raffle',
+        left: 21.6, top: 62.1, width: 7.3, height: 7.8,
+        title: 'A06 FGO',
+        gift: '웰컴 굿즈 · 완주 굿즈<br>마법사의 밤 엽서',
+        categories: ['easy'],
+        sub: '페이트/그랜드 오더',
+        freebies: ['방문 후 굿즈 교환소 <b>웰컴 굿즈</b> / 랠리 완주 굿즈', 'B09 연계 촬영 시 《마법사의 밤》 엽서·스티커'],
+        raffle: '무대 대미지 트라이얼·방명록 운영',
+        tip: 'R01 리프레시존 바로 오른쪽.'
+      },
+      {
+        id: 'silver', code: 'A02', type: 't-raffle',
+        left: 47.6, top: 74.6, width: 9.3, height: 8.1,
+        title: 'A02 실버 팰리스',
+        gift: '방문 웰컴 키트 · 시연 포카<br>16시 스탠드·식사권 추첨',
+        categories: ['easy', 'raffle'],
+        sub: '3홀 입구 앞',
+        freebies: ['부스 방문 시 <b>웰컴 키트</b>', '시연/단서 찾기 → 시연 굿즈·한정 포토카드'],
+        raffle: '16:00~16:45 추첨(스탠드·식사권 등)',
+        tip: '3홀 입구 바로 앞.'
+      },
+      {
+        id: 'stella', code: 'A04', type: 't-bag',
+        left: 67.4, top: 76.5, width: 7.1, height: 6.3,
+        title: 'A04 스텔라·명방',
+        gift: '왕쇼핑백·왕부채<br>할인쿠폰 5종',
+        categories: ['bag'],
+        sub: '4홀 입구 앞 (스텔라소라·명일방주·작혼)',
+        freebies: ['스텔라 소라: Lv.40/주사위/랠리 → <b>왕쇼핑백·경품·왕부채</b>', '명일방주: 미니게임+스탬프 → <b>박사 왕부채 / 삼성 할인 쿠폰 5종</b>'],
+        raffle: '작혼: 미니게임 굿즈·무대 추첨 하루 2회',
+        tip: '4홀 입구 바로 앞.'
+      },
+      {
+        id: 'trickcal', code: 'A10', type: 't-bag', compact: true,
+        left: 79.0, top: 52.6, width: 2.9, height: 4.8,
+        title: 'A10 트릭컬',
+        gift: '버터 백팩',
+        image: 'trickcal.jpg',
+        categories: ['bag', 'raffle'],
+        sub: '우측 블루스테이지 옆',
+        freebies: ['부스 사진 + 지정 해시태그 → 매직미러 인증 시 <b>버터 백팩</b>'],
+        raffle: '매일 17:00 한정 굿즈 5명 추첨',
+        tip: 'A09 고양이와 스프 바로 오른쪽.'
+      },
+      {
+        id: 'catsoup', code: 'A09', type: 't-raffle', compact: true,
+        left: 73.8, top: 57.2, width: 2.8, height: 3.3,
+        title: 'A09 고양이',
+        gift: '인형뽑기',
+        categories: ['raffle', 'easy'],
+        sub: '고양이와 스프',
+        freebies: ['무료 인형뽑기 참여 시 <b>고양이와 스프 공식 인형</b> 획득 기회'],
+        raffle: '실물 인형 가성비 최고',
+        tip: 'A10 트릭컬 바로 왼쪽.'
+      },
+      {
+        id: 'dnc', code: 'C03', type: 't-raffle', compact: true,
+        left: 31.7, top: 50.9, width: 4.5, height: 6.3,
+        title: 'C03 디앤씨',
+        gift: '블아 클리어파일',
+        categories: ['easy'],
+        sub: '디앤씨미디어',
+        freebies: ['《블루 아카이브!》 공지 리포스트 인증 → <b>클리어 파일</b>'],
+        raffle: '1분 컷 간단한 특전',
+        tip: 'R02 리프레시존 바로 아래.'
+      },
+      {
+        id: 'nijisanji', code: 'D05', type: 't-raffle', compact: true,
+        left: 56.4, top: 40.9, width: 3.7, height: 7.7,
+        title: 'D05<br>니지산지',
+        gift: '랜덤 룰렛<br>(설문+1)',
+        categories: ['raffle', 'easy'],
+        sub: 'NIJISANJI',
+        freebies: ['현장 룰렛 <b>랜덤 특전</b> (설문 참여 시 1회 추가!)'],
+        raffle: '3SKM · VOLTACTION 특별 영상',
+        tip: 'A14 파레이돌리아 바로 오른쪽.'
+      },
+      {
+        id: 'b01', code: 'B01', type: 't-other',
+        left: 30.8, top: 74.8, width: 6.4, height: 7.9,
+        title: 'B01 네이버웹툰',
+        gift: '작가 사인회·경품',
+        categories: ['easy'],
+        sub: '웹툰 IP 전시 & 사인회',
+        freebies: ['현장 참여형 이벤트 및 경품 증정'],
+        raffle: '웹툰 작가 팬사인회 (포그랜드 POGO 작가 등)',
+        tip: '2홀 입구 바로 위.'
+      },
+      {
+        id: 'b02', code: 'B02', type: 't-other',
+        left: 40.2, top: 54.1, width: 9.3, height: 15.9,
+        title: 'B02 애니플러스',
+        gift: '한정 굿즈 판매<br>콜라보·구매 특전',
+        categories: ['easy'],
+        sub: '애니플러스샵 · 초대형 굿즈존',
+        freebies: ['인기 애니·게임 콜라보 한정 굿즈 및 구매 특전'],
+        raffle: '오픈런 굿즈 구매 인원이 가장 많이 몰리는 곳',
+        tip: '전시장 정중앙 최대 규모 노란 부스.'
+      },
+      {
+        id: 'b03', code: 'B03', type: 't-other',
+        left: 87.2, top: 74.8, width: 5.5, height: 7.9,
+        title: 'B03 학산·대원',
+        gift: '오리지널 티켓<br>니벨아레나',
+        categories: ['easy'],
+        sub: '학산문화사 · 대원미디어 · 니벨아레나',
+        freebies: ['학산문화사 방문: <b>오리지널 티켓 랜덤 1종</b>', '니벨아레나 강습 기념품 · 14시 카드 퀴즈 부스터 팩'],
+        raffle: '5홀 입구 앞',
+        tip: '지나가며 가볍게 티켓 수령.'
+      },
+      {
+        id: 'b04', code: 'B04', type: 't-other', compact: true,
+        left: 52.3, top: 65.2, width: 4.6, height: 4.8,
+        title: 'B04 애니메이트',
+        gift: '공식 굿즈샵',
+        categories: ['easy'],
+        sub: '애니메이트 코리아',
+        freebies: ['인기 애니·서브컬처 공식 굿즈 현장 판매 및 특전'],
+        raffle: 'B02 애니플러스 바로 오른쪽',
+        tip: '애니 굿즈 쇼핑 시 필수 코스.'
+      },
+      {
+        id: 'b10', code: 'B10', type: 't-other', compact: true,
+        left: 22.8, top: 44.0, width: 4.7, height: 4.6,
+        title: 'B10 크런치롤',
+        gift: '기념품·네컷',
+        categories: ['easy'],
+        sub: '글로벌 애니 플랫폼',
+        freebies: ['앱·SNS·사진 체험 시 <b>방문 기념품 · 네 컷 사진</b>'],
+        raffle: '완주 추첨 / 12/6 16:30 팬미팅',
+        tip: 'A12 브더2 오른쪽.'
+      },
+      {
+        id: 'a03', code: 'A03', type: 't-other', compact: true,
+        left: 61.1, top: 74.6, width: 2.8, height: 8.1,
+        title: 'A03<br>세가<br>아틀러스',
+        gift: '시연·전시',
+        categories: ['easy'],
+        sub: 'SEGA / ATLUS',
+        freebies: ['신작 게임 시연 및 부스 현장 이벤트'],
+        raffle: '3~4홀 하단',
+        tip: 'A02 실버팰리스 오른쪽.'
+      },
+      {
+        id: 'a05', code: 'A05', type: 't-other', compact: true,
+        left: 6.6, top: 66.2, width: 2.7, height: 3.3,
+        title: 'A05 소전',
+        gift: '스티커·키링',
+        categories: ['easy'],
+        sub: '소녀전선: 블루코버넌트',
+        freebies: ['사격 등 3개 미션·X 팔로우: <b>스티커·참여상 엽서</b>'],
+        raffle: '추첨: 마우스패드·키링',
+        tip: '1홀 좌측.'
+      },
+      {
+        id: 'a07', code: 'A07', type: 't-other', compact: true,
+        left: 31.7, top: 63.8, width: 4.5, height: 6.1,
+        title: 'A07 아크시스템',
+        gift: '마법사의밤<br>포스터',
+        categories: ['easy'],
+        sub: '아크시스템웍스 아시아',
+        freebies: ['부스 관람(일일 한정): <b>《마법사의 밤》 포스터</b>'],
+        raffle: '《Fate/EXTRA Record》 시연·체험',
+        tip: 'A06 FGO 바로 오른쪽.'
+      },
+      {
+        id: 'a08', code: 'A08', type: 't-other', compact: true,
+        left: 66.6, top: 53.7, width: 3.7, height: 7.8,
+        title: 'A08<br>홀로라이브<br>드림즈',
+        gift: '한정 기념품<br>리듬 시연',
+        categories: ['easy'],
+        sub: 'hololive Dreams',
+        freebies: ['부스 방문: <b>행사 한정 기념품</b>', '리듬게임·미니게임·탤런트 실시간 무대'],
+        raffle: 'R03 리프레시존 바로 위',
+        tip: '홀로라이브 팬 필수 방문.'
+      },
+      {
+        id: 'a13', code: 'A13', type: 't-other', compact: true,
+        left: 30.2, top: 39.2, width: 3.7, height: 7.9,
+        title: 'A13<br>스콘',
+        gift: '프로모카드<br>키캡',
+        categories: ['easy'],
+        sub: 'LAVANG 강습 / QR 퀘스트',
+        freebies: ['<b>프로모 카드 · 단계별 키캡 1·2·4개 · 디지털 파츠</b>'],
+        raffle: 'R02 리프레시존 바로 왼쪽',
+        tip: '키캡 수집 좋아하면 추천.'
+      },
+      {
+        id: 'a34', code: 'A34', type: 't-other', compact: true,
+        left: 51.4, top: 8.2, width: 2.8, height: 4.0,
+        title: 'A34 뱅드림',
+        gift: '스티커·코드',
+        categories: ['easy'],
+        sub: '뱅드림! 아워 노트',
+        freebies: ['게임·퍼즐·사진 인증: <b>스티커 · 교환 코드</b>'],
+        raffle: '12/6 11:45 BLUE 무대 사인 색지 기회',
+        tip: 'A33 아스오라 오른쪽.'
+      },
+      {
+        id: 'a35', code: 'A35', type: 't-other', compact: true,
+        left: 57.9, top: 5.9, width: 1.8, height: 6.3,
+        title: 'A35<br>아우터',
+        gift: '룰렛',
+        categories: ['easy'],
+        sub: '아우터플레인',
+        freebies: ['방문·팔로우·설치: <b>방문 굿즈 + 크리스마스 룰렛 1회</b>'],
+        raffle: 'A34 오른쪽',
+        tip: '상단 라인 지나갈 때 가볍게 참여.'
+      },
+      {
+        id: 'd04', code: 'D04', type: 't-other',
+        left: 64.5, top: 40.9, width: 8.0, height: 7.7,
+        title: 'D04 희망스튜디오',
+        gift: '12/4 13:00 스탬프<br>정의진 체키·사인',
+        categories: ['easy'],
+        sub: '희망스튜디오 (스마일게이트)',
+        freebies: ['12/4 13:00 스탬프 성공 선착순 100명: <b>정의진 체키·사인</b>'],
+        raffle: '12/5 15:30 BLUE 무대 럭키드로우',
+        tip: 'D05 니지산지 바로 오른쪽.'
+      },
+      {
+        id: 'd10', code: 'D10', type: 't-other', compact: true,
+        left: 53.2, top: 18.0, width: 3.6, height: 6.2,
+        title: 'D10<br>MW:MEU',
+        gift: '생수·사탕<br>퀴즈 경품',
+        categories: ['easy'],
+        sub: '공식 채널 구독 인증',
+        freebies: ['<b>생수 · 사탕 · 퀴즈 경품</b> · 3일간 팬레터'],
+        raffle: '목 마를 때 꿀팁 부스!',
+        tip: 'A16 아주르 바로 위쪽.'
+      },
+      {
+        id: 'galaxy-lobby', code: '킨텍스 로비', hiddenOnMap: true,
+        title: '0. 로비 갤럭시 스토어',
+        categories: ['tier1'],
+        sub: '06:30~ · 전시장 외부 로비',
+        freebies: ['오전 6시 30분부터 <b>대기용 웰컴 굿즈</b> 증정 (작년 기준 아코디언 접이식 의자)'],
+        raffle: '내부 R01~R03 리프레시존과 별개 운영!',
+        tip: '8시 도착하자마자 줄 서기 전에 먼저 수령하세요.'
+      }
+    ];
+
+    let scale = 1, tx = 0, ty = 0;
+    let isDragging = false, startX = 0, startY = 0;
+    let overlayVisible = true, routeVisible = true;
+    let activeModalId = null;
+    let currentCategory = 'all';
+    const STORAGE_KEY = 'agf2026_checked_v5';
+    let doneSet = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'));
+
+    const viewport = document.getElementById('viewport');
+    const stage = document.getElementById('stage');
+    const mapImg = document.getElementById('mapImg');
+    const overlayLayer = document.getElementById('overlayLayer');
+    const routeSvg = document.getElementById('routeSvg');
+    const routeBadges = document.getElementById('routeBadges');
+    const zoomLabel = document.getElementById('zoomLabel');
+
+    function switchPage(page) {
+      ['map', 'info', 'list'].forEach(p => {
+        document.getElementById('page-' + p).classList.toggle('active', p === page);
+        document.getElementById('tab-' + p).classList.toggle('active', p === page);
+      });
+      document.getElementById('mapTools').style.display = page === 'map' ? 'flex' : 'none';
+      if (page === 'map') setTimeout(fitToScreen, 30);
+    }
+
+    function goMapAndFocus(id) {
+      switchPage('map');
+      setTimeout(() => focusBooth(id), 80);
+    }
+
+    function applyTransform() {
+      stage.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+      zoomLabel.textContent = Math.round(scale * 100) + '%';
+    }
+
+    function fitToScreen() {
+      const vw = viewport.clientWidth;
+      const vh = viewport.clientHeight;
+      const sw = stage.offsetWidth;
+      const sh = stage.offsetHeight || (sw * 0.585);
+      scale = Math.min(vw / sw, vh / sh) * 0.98;
+      tx = (vw - sw * scale) / 2;
+      ty = (vh - sh * scale) / 2;
+      applyTransform();
+    }
+
+    function zoomBy(factor, cx, cy) {
+      const rect = viewport.getBoundingClientRect();
+      const ox = cx !== undefined ? cx : rect.width / 2;
+      const oy = cy !== undefined ? cy : rect.height / 2;
+      const newScale = Math.min(4.5, Math.max(0.45, scale * factor));
+      const ratio = newScale / scale;
+      tx = ox - (ox - tx) * ratio;
+      ty = oy - (oy - ty) * ratio;
+      scale = newScale;
+      applyTransform();
+    }
+
+    viewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const rect = viewport.getBoundingClientRect();
+      zoomBy(e.deltaY < 0 ? 1.15 : 0.87, e.clientX - rect.left, e.clientY - rect.top);
+    }, { passive: false });
+
+    viewport.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('.booth-box')) return;
+      isDragging = true;
+      startX = e.clientX - tx;
+      startY = e.clientY - ty;
+      viewport.setPointerCapture(e.pointerId);
+    });
+    viewport.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      tx = e.clientX - startX;
+      ty = e.clientY - startY;
+      applyTransform();
+    });
+    viewport.addEventListener('pointerup', () => { isDragging = false; });
+
+    function toggleOverlay() {
+      overlayVisible = !overlayVisible;
+      overlayLayer.style.display = overlayVisible ? 'block' : 'none';
+      const btn = document.getElementById('toggleOverlayBtn');
+      btn.classList.toggle('active', overlayVisible);
+      btn.textContent = overlayVisible ? '🏷️ 부스명 ON' : '🏷️ 부스명 OFF';
+    }
+
+    function toggleRoute() {
+      routeVisible = !routeVisible;
+      routeSvg.style.display = routeVisible ? 'block' : 'none';
+      routeBadges.style.display = routeVisible ? 'block' : 'none';
+      const btn = document.getElementById('toggleRouteBtn');
+      btn.classList.toggle('gold-active', routeVisible);
+      btn.textContent = routeVisible ? '🚩 루트 선 ON' : '🚩 루트 선 OFF';
+    }
+
+    function renderOverlays() {
+      overlayLayer.innerHTML = BOOTHS.filter(b => !b.hiddenOnMap).map(b => `
+        <div class="booth-box ${b.type} ${b.compact ? 'compact' : ''} ${doneSet.has(b.id) ? 'done' : ''}"
+             style="left:${b.left}%; top:${b.top}%; width:${b.width}%; height:${b.height}%;"
+             onclick="openModal('${b.id}')">
+          <div class="b-title">${b.title}</div>
+          <div class="b-gift">${b.gift}</div>
+        </div>
+      `).join('');
+
+      routeBadges.innerHTML = BOOTHS.filter(b => b.routeOrder).map(b => `
+        <div class="route-badge" style="left:${b.left}%; top:${b.top}%;">${b.routeOrder}</div>
+      `).join('');
+    }
+
+    function focusBooth(id) {
+      const b = BOOTHS.find(x => x.id === id);
+      if (!b || b.hiddenOnMap) return;
+      const vw = viewport.clientWidth;
+      const vh = viewport.clientHeight;
+      const sw = stage.offsetWidth;
+      const sh = stage.offsetHeight;
+      const cx = ((b.left + b.width / 2) / 100) * sw;
+      const cy = ((b.top + b.height / 2) / 100) * sh;
+      scale = 1.65;
+      tx = vw / 2 - cx * scale;
+      ty = vh / 2 - cy * scale;
+      applyTransform();
+      openModal(id);
+    }
+
+    function openModal(id) {
+      const b = BOOTHS.find(x => x.id === id);
+      if (!b) return;
+      activeModalId = id;
+      document.getElementById('mCode').textContent = b.code;
+      document.getElementById('mName').textContent = b.title.replace(/<br>/g, ' ');
+      document.getElementById('mSub').textContent = b.sub || '';
+      const imgWrap = document.getElementById('mImgWrap');
+      if (b.image) {
+        document.getElementById('mImg').src = b.image;
+        imgWrap.style.display = 'block';
+      } else {
+        imgWrap.style.display = 'none';
+      }
+      document.getElementById('mFreebies').innerHTML = b.freebies.map(f => `<li>${f}</li>`).join('');
+      document.getElementById('mRaffle').innerHTML = b.raffle;
+      document.getElementById('mTip').innerHTML = b.tip;
+      document.getElementById('mCheck').checked = doneSet.has(id);
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    function closeModal() { document.getElementById('modalBackdrop').classList.remove('open'); }
+
+    function toggleDoneFromModal() {
+      if (!activeModalId) return;
+      if (document.getElementById('mCheck').checked) doneSet.add(activeModalId);
+      else doneSet.delete(activeModalId);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...doneSet]));
+      renderOverlays();
+      renderCards();
+    }
+
+    function toggleDoneCard(id) {
+      if (doneSet.has(id)) doneSet.delete(id);
+      else doneSet.add(id);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...doneSet]));
+      renderOverlays();
+      renderCards();
+    }
+
+    function filterCategory(cat, btn) {
+      currentCategory = cat;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderCards();
+    }
+
+    function renderCards() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const grid = document.getElementById('cardGrid');
+      const filtered = BOOTHS.filter(b => {
+        const matchCat = currentCategory === 'all' || (b.categories && b.categories.includes(currentCategory));
+        const text = (b.title + ' ' + b.code + ' ' + (b.sub || '') + ' ' + b.freebies.join(' ') + ' ' + b.raffle).toLowerCase();
+        return matchCat && (!q || text.includes(q));
+      });
+      grid.innerHTML = filtered.map(b => `
+        <article class="card ${doneSet.has(b.id) ? 'done' : ''}">
+          <div class="card-top">
+            <span class="card-code">${b.routeOrder ? '#' + b.routeOrder + ' · ' : ''}${b.code}</span>
+            ${!b.hiddenOnMap ? `<button class="btn" style="padding:4px 8px;" onclick="goMapAndFocus('${b.id}')">📍 지도 보기</button>` : ''}
+          </div>
+          <h3>${b.title.replace(/<br>/g, ' ')}</h3>
+          <ul>${b.freebies.map(f => `<li>${f}</li>`).join('')}</ul>
+          <div style="font-size:12.5px; color:var(--gold);">🏆 ${b.raffle}</div>
+          <div class="card-foot">
+            <span>💡 ${b.tip}</span>
+            <label class="check-label">
+              <input type="checkbox" ${doneSet.has(b.id) ? 'checked' : ''} onchange="toggleDoneCard('${b.id}')" />
+              완료
+            </label>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function openZoomImg(src) {
+      document.getElementById('imgModalSrc').src = src;
+      document.getElementById('imgModal').classList.add('open');
+    }
+    function closeZoomImg() { document.getElementById('imgModal').classList.remove('open'); }
+
+    mapImg.onload = () => { fitToScreen(); };
+    window.addEventListener('resize', fitToScreen);
+    renderOverlays();
+    renderCards();
+    if (mapImg.complete) fitToScreen();
+  </script>
+</body>
+</html>
+
