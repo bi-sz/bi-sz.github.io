@@ -568,9 +568,10 @@
       </div>
       <h2 id="mName">아주르 프로밀리아</h2>
       <p id="mSub" class="sub"></p>
-      <div id="mImgWrap" style="display:none; margin-bottom:10px;">
-        <img id="mImg" src="" alt="부스 증정품 이미지" style="width:100%; border-radius:10px; border:1px solid var(--border); cursor:zoom-in;" onclick="openZoomImg(this.src)" />
+      <div id="mImgWrap" style="display:none; margin-bottom:10px; text-align:center;">
+        <img id="mImg" src="" alt="부스 증정품 이미지" style="max-width:100%; max-height:240px; object-fit:contain; border-radius:10px; border:1px solid var(--border); background:#0f111a; cursor:zoom-in;" onclick="openZoomImg(this.src)" />
       </div>
+      <div id="mExtraWrap" class="box" style="display:none; border:1px solid rgba(250,204,21,0.45);"></div>
       <div class="box">
         <span class="box-title">🎁 무료 증정품 / 참여 조건</span>
         <ul id="mFreebies"></ul>
@@ -583,7 +584,6 @@
         <span class="box-title" style="color:var(--green)">💡 현장 꿀팁</span>
         <div id="mTip"></div>
       </div>
-      <div id="mExtraWrap" class="box" style="display:none;"></div>
       <div class="modal-foot">
         <label class="check-label">
           <input type="checkbox" id="mCheck" onchange="toggleDoneFromModal()" />
