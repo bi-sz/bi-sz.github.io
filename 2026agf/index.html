@@ -2,19 +2,19 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>AGF 2026 부스 특전 지도 &amp; 오픈런 루트</title>
   <style>
     :root {
       --bg: #0f111a;
       --surface: #181c2a;
       --surface-2: #22273a;
-      --border: #2e354d;
-      --text: #eef1f8;
-      --muted: #9aa3bd;
+      --border: #323a56;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
       --accent: #6c8cff;
       --accent-2: #ff5c8a;
-      --gold: #f6c453;
+      --gold: #facc15;
       --green: #3ddc97;
       --cyan: #38bdf8;
     }
@@ -22,86 +22,175 @@
     html, body {
       width: 100%;
       height: 100%;
-      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", "Segoe UI", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
       background: var(--bg);
       color: var(--text);
       overflow: hidden;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* Top Bar with Main Page Tabs */
+    /* Top Bar */
     .topbar {
-      height: 52px;
+      height: 50px;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 0 14px;
+      padding: 0 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      z-index: 30;
+      gap: 8px;
+      z-index: 40;
       position: relative;
     }
-    .nav-tabs {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .nav-tabs { display: flex; align-items: center; gap: 4px; }
     .nav-tab {
-      background: transparent;
-      color: var(--muted);
-      border: 1px solid transparent;
-      padding: 7px 13px;
-      border-radius: 9px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.15s ease;
+      background: transparent; color: var(--muted); border: 1px solid transparent;
+      padding: 6px 11px; border-radius: 9px; font-size: 13px; font-weight: 700;
+      cursor: pointer; white-space: nowrap; transition: all 0.15s ease;
     }
     .nav-tab:hover { color: #fff; background: var(--surface-2); }
-    .nav-tab.active {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-    }
-    .toolbar-group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      overflow-x: auto;
-    }
+    .nav-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .toolbar-group { display: flex; align-items: center; gap: 6px; overflow-x: auto; }
     .btn {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      text-decoration: none;
-      transition: all 0.15s ease;
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 700;
+      cursor: pointer; white-space: nowrap; text-decoration: none; transition: all 0.15s ease;
     }
     .btn:hover { border-color: var(--accent); color: #fff; }
     .btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
     .btn.gold-active { background: #d97706; border-color: #fde047; color: #fff; }
-    .zoom-label { font-size: 12px; color: var(--muted); min-width: 40px; text-align: center; font-weight: 700; }
 
     /* Page Views */
-    .page {
-      display: none;
-      width: 100vw;
-      height: calc(100vh - 52px);
-    }
+    .page { display: none; width: 100vw; height: calc(100vh - 50px); position: relative; }
     .page.active { display: block; }
-    .page.scroll-page {
-      overflow-y: auto;
-      padding: 20px 18px 60px;
-    }
+    .page.scroll-page { overflow-y: auto; padding: 20px 16px 70px; }
     .container { max-width: 1120px; margin: 0 auto; }
 
-    /* Fullscreen Map Viewport */
+    /* Floating Map HUD (Top-Left Search + Filter Chips) */
+    .map-hud-top {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: min(460px, calc(100vw - 24px));
+      pointer-events: none;
+    }
+    .search-wrap {
+      position: relative;
+      pointer-events: auto;
+      width: 100%;
+    }
+    .map-search {
+      width: 100%;
+      padding: 10px 36px 10px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 17, 26, 0.9);
+      backdrop-filter: blur(10px);
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 500;
+      outline: none;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+    .map-search::placeholder { color: #94a3b8; }
+    .map-search:focus { border-color: var(--accent); }
+    .search-clear {
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; color: var(--muted); font-size: 15px; cursor: pointer; display: none;
+    }
+    .search-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0; right: 0;
+      max-height: 260px;
+      overflow-y: auto;
+      background: rgba(24, 28, 42, 0.97);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      z-index: 35;
+    }
+    .search-dropdown.open { display: block; }
+    .search-item {
+      padding: 9px 13px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .search-item:hover { background: rgba(108, 140, 255, 0.18); }
+    .search-item .s-code {
+      font-size: 11px; font-weight: 800; padding: 2px 6px; border-radius: 5px;
+      background: var(--surface-2); color: var(--cyan); white-space: nowrap;
+    }
+    .search-item .s-gift { font-size: 11.5px; color: var(--gold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .chip-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      pointer-events: auto;
+      scrollbar-width: none;
+    }
+    .chip-row::-webkit-scrollbar { display: none; }
+    .filter-chip {
+      background: rgba(15, 17, 26, 0.86);
+      backdrop-filter: blur(8px);
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.28);
+      transition: all 0.15s ease;
+    }
+    .filter-chip:hover { border-color: #fff; color: #fff; }
+    .filter-chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .filter-chip.star-chip.active { background: #ca8a04; border-color: var(--gold); color: #fff; }
+
+    /* Floating Zoom Controls (Bottom-Right) */
+    .zoom-hud {
+      position: absolute;
+      bottom: 66px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .z-btn {
+      width: 40px; height: 40px;
+      border-radius: 11px;
+      background: rgba(15, 17, 26, 0.9);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+    }
+    .z-btn.fit { font-size: 11px; font-weight: 800; letter-spacing: -0.02em; }
+    .z-btn:hover { border-color: var(--accent); background: var(--surface-2); }
+
+    /* Map Viewport */
     .viewport {
       position: relative;
       width: 100%;
@@ -121,103 +210,142 @@
     }
     .stage img { width: 100%; height: auto; display: block; pointer-events: none; }
 
-    /* SVG Route Line Layer */
+    /* Route Path SVG & Badges - BEHIND Booth Boxes so text is never covered */
     .route-svg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 15;
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 5;
     }
     .route-badge {
       position: absolute;
-      transform: translate(-50%, -50%);
-      width: 24px;
-      height: 24px;
+      transform: translate(-35%, -35%);
+      width: 22px; height: 22px;
       border-radius: 50%;
-      background: #ef4444;
+      background: #e11d48;
       color: #fff;
-      font-size: 13px;
-      font-weight: 900;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: 2.5px solid #fde047;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.55);
+      font-size: 12px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.35);
       pointer-events: none;
       z-index: 22;
     }
 
-    /* In-Box Booth Overlays - Preserve Original Map Colors */
+    /* Clean High-Contrast Booth Overlays (Crisp White Cards + Zone Color Borders) */
     .booth-box {
       position: absolute;
-      border-radius: 4px;
-      padding: 3px 4px;
+      border-radius: 6px;
+      padding: 4px 5px;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       text-align: center;
       cursor: pointer;
-      color: #fff;
-      background: rgba(15, 17, 26, 0.36);
-      border: 1.2px solid rgba(255, 255, 255, 0.65);
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92), 0 0 6px rgba(0, 0, 0, 0.85);
+      color: #111827;
+      background: rgba(255, 255, 255, 0.94);
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
       overflow: hidden;
-      line-height: 1.18;
-      z-index: 10;
-      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+      line-height: 1.24;
+      word-break: keep-all;
+      z-index: 12;
+      transition: transform 0.12s ease, opacity 0.18s ease, box-shadow 0.12s ease;
     }
     .booth-box:hover {
-      z-index: 25;
+      z-index: 26;
       transform: scale(1.06);
-      background: rgba(15, 17, 26, 0.78);
-      box-shadow: 0 0 0 2px var(--gold), 0 6px 16px rgba(0,0,0,0.45);
+      background: #ffffff;
+      box-shadow: 0 0 0 2.5px #e11d48, 0 8px 20px rgba(15, 23, 42, 0.25);
     }
-    .booth-box.t-hot { background: rgba(15, 17, 26, 0.42); border: 2.5px solid #fde047; box-shadow: 0 0 10px rgba(253, 224, 71, 0.55); }
-    .booth-box.t-cash { background: rgba(5, 150, 105, 0.82); border: 2px solid #fde047; }
-    .booth-box.t-galaxy { background: rgba(15, 17, 26, 0.38); border: 2px solid #7dd3fc; }
-    .booth-box.t-bag { background: rgba(15, 17, 26, 0.38); border: 2px solid #fde68a; }
-    .booth-box.t-raffle { background: rgba(15, 17, 26, 0.36); border: 1.5px solid rgba(255, 255, 255, 0.8); }
-    .booth-box.t-other { background: rgba(15, 17, 26, 0.28); border: 1px solid rgba(255, 255, 255, 0.55); }
-    .booth-box.done { opacity: 0.42; filter: grayscale(0.6); }
-    .b-title { font-size: 11px; font-weight: 800; color: #fff; margin-bottom: 1px; }
-    .b-gift { font-size: 9.5px; font-weight: 600; color: #fef08a; }
-    .booth-box.compact .b-title { font-size: 9.5px; }
-    .booth-box.compact .b-gift { font-size: 8.2px; }
+    .booth-box.t-hot {
+      background: #fff1f2;
+      border: 2.5px solid #e11d48;
+      box-shadow: 0 3px 12px rgba(225, 29, 72, 0.28);
+    }
+    .booth-box.t-cash {
+      background: #ecfdf5;
+      border: 2px solid #059669;
+    }
+    .booth-box.t-galaxy {
+      background: #f0f9ff;
+      border: 2px solid #0284c7;
+    }
+    .booth-box.t-bag {
+      background: #fffbeb;
+      border: 2px solid #d97706;
+    }
+    .booth-box.t-raffle {
+      background: #fdf2f8;
+      border: 2px solid #db2777;
+    }
+    .booth-box.t-other {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid #94a3b8;
+    }
+    .booth-box.done { opacity: 0.35; filter: grayscale(0.8); }
+    .booth-box.dim { opacity: 0.12; pointer-events: none; }
+
+    .b-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.03em;
+      margin-bottom: 2px;
+    }
+    .b-gift {
+      font-size: 9.8px;
+      font-weight: 700;
+      color: #be123c;
+      letter-spacing: -0.02em;
+    }
+    .booth-box.t-other .b-gift { color: #475569; font-weight: 600; }
+    .booth-box.t-galaxy .b-gift { color: #0369a1; }
+    .booth-box.t-cash .b-gift { color: #047857; }
+    .booth-box.t-bag .b-gift { color: #b45309; }
+    .booth-box.compact .b-title { font-size: 9.8px; }
+    .booth-box.compact .b-gift { font-size: 8.5px; }
+
+    .star-pin {
+      position: absolute;
+      top: 1px;
+      right: 3px;
+      font-size: 12px;
+      color: #eab308;
+      line-height: 1;
+    }
 
     /* Bottom Floating Route Bar */
     .route-pill-bar {
-      position: fixed;
-      bottom: 14px;
-      left: 14px;
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
       z-index: 25;
-      background: rgba(24, 28, 42, 0.92);
-      backdrop-filter: blur(8px);
+      background: rgba(15, 17, 26, 0.92);
+      backdrop-filter: blur(10px);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 8px 12px;
+      padding: 7px 10px;
       display: flex;
       align-items: center;
       gap: 6px;
-      flex-wrap: wrap;
-      max-width: calc(100vw - 28px);
+      overflow-x: auto;
+      scrollbar-width: none;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
     }
-    .route-pill-bar .label { font-size: 11.5px; font-weight: 800; color: var(--gold); margin-right: 4px; }
+    .route-pill-bar::-webkit-scrollbar { display: none; }
+    .route-pill-bar .label { font-size: 11.5px; font-weight: 800; color: var(--gold); white-space: nowrap; margin-right: 2px; }
     .r-chip {
-      font-size: 11.5px; font-weight: 700; padding: 4px 8px; border-radius: 7px;
-      background: var(--surface-2); color: #fff; border: 1px solid var(--border); cursor: pointer;
+      font-size: 11.5px; font-weight: 700; padding: 5px 9px; border-radius: 7px;
+      background: var(--surface-2); color: #fff; border: 1px solid var(--border);
+      cursor: pointer; white-space: nowrap;
     }
     .r-chip:hover { border-color: var(--gold); color: var(--gold); }
 
     /* Info Page Styles */
     .sec-title { font-size: 18px; font-weight: 800; margin: 20px 0 12px; }
     .sec-title:first-child { margin-top: 0; }
-    .route-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px;
-    }
+    .route-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 12px; }
     .route-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
       padding: 14px; border-top: 3px solid var(--accent); cursor: pointer;
@@ -225,61 +353,80 @@
     .route-card:hover { border-color: var(--gold); }
     .route-card .step-num { font-size: 11.5px; font-weight: 800; color: var(--gold); display: block; margin-bottom: 4px; }
     .route-card strong { display: block; font-size: 15px; margin-bottom: 4px; }
-    .route-card p { font-size: 12.5px; color: var(--muted); }
+    .route-card p { font-size: 13px; color: #cbd5e1; line-height: 1.45; }
 
     .controls { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; margin: 16px 0 14px; }
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 7px; }
     .tab-btn {
       background: var(--surface); color: var(--muted); border: 1px solid var(--border);
-      padding: 7px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer;
+      padding: 7px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer;
     }
     .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
     .search-box {
       background: var(--surface); border: 1px solid var(--border); color: var(--text);
-      padding: 8px 12px; border-radius: 10px; font-size: 13px; min-width: 220px; outline: none;
+      padding: 8px 12px; border-radius: 10px; font-size: 13.5px; min-width: 220px; outline: none;
     }
     .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; }
     .card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-      padding: 14px 16px; display: flex; flex-direction: column; gap: 8px;
+      padding: 15px 16px; display: flex; flex-direction: column; gap: 9px;
     }
-    .card.done { opacity: 0.52; }
-    .card-top { display: flex; align-items: center; justify-content: space-between; }
+    .card.done { opacity: 0.5; }
+    .card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .card-code {
-      font-size: 11.5px; font-weight: 800; padding: 3px 8px; border-radius: 6px;
+      font-size: 12px; font-weight: 800; padding: 3px 8px; border-radius: 6px;
       background: var(--surface-2); color: var(--cyan); border: 1px solid var(--border);
     }
-    .card h3 { font-size: 16px; font-weight: 800; }
-    .card ul { padding-left: 16px; font-size: 13px; color: #d9dfef; }
-    .card li { margin-bottom: 3px; }
+    .card h3 { font-size: 16.5px; font-weight: 800; }
+    .card ul { padding-left: 17px; font-size: 13.5px; color: #e2e8f0; line-height: 1.5; }
+    .card li { margin-bottom: 4px; }
     .card-foot {
-      margin-top: auto; padding-top: 8px; border-top: 1px dashed var(--border);
-      display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted);
+      margin-top: auto; padding-top: 9px; border-top: 1px dashed var(--border);
+      display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; color: var(--muted);
     }
 
-    /* Modal */
+    /* Responsive Modal / Mobile Bottom Sheet */
     .modal-backdrop {
       display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65);
       z-index: 50; align-items: center; justify-content: center; padding: 16px;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-      max-width: 460px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 18px 20px;
-      box-shadow: 0 18px 40px rgba(0,0,0,0.6);
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      max-width: 470px; width: 100%; max-height: 88vh; overflow-y: auto; padding: 18px 20px;
+      box-shadow: 0 20px 44px rgba(0,0,0,0.65);
     }
-    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-    .modal-code { font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 6px; background: #e11d48; color: #fff; }
-    .modal h2 { font-size: 19px; font-weight: 800; margin-bottom: 4px; }
-    .modal .sub { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; }
-    .modal .box { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; font-size: 13px; }
-    .modal .box-title { font-size: 11.5px; font-weight: 700; color: #38bdf8; display: block; margin-bottom: 4px; }
-    .modal ul { padding-left: 16px; }
-    .modal li { margin-bottom: 3px; }
+    .sheet-grabber {
+      display: none; width: 42px; height: 4px; border-radius: 99px;
+      background: rgba(148,163,184,0.45); margin: 0 auto 12px;
+    }
+    @media (max-width: 768px) {
+      .modal-backdrop { align-items: flex-end; padding: 0; }
+      .modal {
+        max-width: 100%; border-radius: 20px 20px 0 0; max-height: 82vh;
+        padding: 12px 18px 24px; border-bottom: none;
+      }
+      .sheet-grabber { display: block; }
+      .nav-tab { padding: 6px 9px; font-size: 12.5px; }
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .modal-code { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 7px; background: #e11d48; color: #fff; }
+    .modal h2 { font-size: 20px; font-weight: 800; margin-bottom: 4px; line-height: 1.3; }
+    .modal .sub { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+    .modal .box { background: var(--surface-2); border-radius: 12px; padding: 11px 13px; margin-bottom: 10px; font-size: 13.5px; line-height: 1.55; }
+    .modal .box-title { font-size: 12px; font-weight: 800; color: #38bdf8; display: block; margin-bottom: 5px; }
+    .modal ul { padding-left: 17px; }
+    .modal li { margin-bottom: 4px; }
     .modal-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
-    .check-label { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; font-size: 13px; font-weight: 700; }
-    .check-label input { width: 17px; height: 17px; accent-color: var(--green); }
+    .check-label { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; font-size: 13.5px; font-weight: 700; }
+    .check-label input { width: 18px; height: 18px; accent-color: var(--green); }
+    .star-btn {
+      background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
+      padding: 6px 11px; border-radius: 8px; font-size: 12.5px; font-weight: 800; cursor: pointer;
+    }
+    .star-btn.starred { background: rgba(250, 204, 21, 0.18); color: var(--gold); border-color: var(--gold); }
 
+    /* Full Image Lightbox */
     .img-modal {
       display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.92);
       z-index: 60; padding: 16px; overflow: auto; align-items: center; justify-content: center;
@@ -292,16 +439,12 @@
   <!-- Top Bar -->
   <div class="topbar">
     <div class="nav-tabs">
-      <button id="tab-map" class="nav-tab active" onclick="switchPage('map')">🗺️ 전체화면 지도</button>
-      <button id="tab-info" class="nav-tab" onclick="switchPage('info')">🏃 루트 &amp; 부스 상세</button>
+      <button id="tab-map" class="nav-tab active" onclick="switchPage('map')">🗺️ 지도</button>
+      <button id="tab-info" class="nav-tab" onclick="switchPage('info')">🏃 루트·상세</button>
       <button id="tab-list" class="nav-tab" onclick="switchPage('list')">📋 47개 원본표</button>
     </div>
 
     <div id="mapTools" class="toolbar-group">
-      <button class="btn" onclick="zoomBy(1.25)">＋ 확대</button>
-      <span id="zoomLabel" class="zoom-label">100%</span>
-      <button class="btn" onclick="zoomBy(0.8)">－ 축소</button>
-      <button class="btn" onclick="fitToScreen()">↺ 꽉 채우기</button>
       <button id="toggleRouteBtn" class="btn gold-active" onclick="toggleRoute()">🚩 루트 선 ON</button>
       <button id="toggleOverlayBtn" class="btn active" onclick="toggleOverlay()">🏷️ 부스명 ON</button>
     </div>
@@ -309,29 +452,44 @@
 
   <!-- PAGE 1: Fullscreen Map -->
   <div id="page-map" class="page active">
+    <!-- Floating Search + Filter Chips (agf-map style) -->
+    <div class="map-hud-top">
+      <div class="search-wrap">
+        <input id="mapSearch" class="map-search" type="text" placeholder="🔍 부스 번호, 게임명, 경품 검색 (예: A16, 트롤리, 스위치2)" oninput="onMapSearch()" onfocus="onMapSearch()" />
+        <button id="searchClear" class="search-clear" onclick="clearMapSearch()">✕</button>
+        <div id="searchDropdown" class="search-dropdown"></div>
+      </div>
+      <div class="chip-row" id="mapChipRow">
+        <button class="filter-chip active" onclick="setMapFilter('all', this)">전체</button>
+        <button id="starFilterChip" class="filter-chip star-chip" onclick="setMapFilter('starred', this)">★ 찜 0</button>
+        <button class="filter-chip" onclick="setMapFilter('tier1', this)">🔥 최우선</button>
+        <button class="filter-chip" onclick="setMapFilter('bag', this)">🛍️ 가방·카트</button>
+        <button class="filter-chip" onclick="setMapFilter('raffle', this)">🏆 추첨·가챠</button>
+        <button class="filter-chip" onclick="setMapFilter('easy', this)">⚡ 간단 방문</button>
+      </div>
+    </div>
+
+    <!-- Floating Zoom HUD (Bottom-Right) -->
+    <div class="zoom-hud">
+      <button class="z-btn" onclick="zoomBy(1.25)" title="확대">＋</button>
+      <button class="z-btn" onclick="zoomBy(0.8)" title="축소">－</button>
+      <button class="z-btn fit" onclick="fitToScreen()" title="화면 맞춤">FIT</button>
+    </div>
+
     <div id="viewport" class="viewport">
       <div id="stage" class="stage">
         <img id="mapImg" src="agf2026_map.jpg" alt="AGF 2026 공식 배치도" draggable="false" />
         <div id="overlayLayer"></div>
-        <!-- Route Path Lines & Numbered Badges -->
         <svg id="routeSvg" class="route-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
-          <defs>
-            <marker id="routeArrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3.5" markerHeight="3.5" orient="auto">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444"/>
-            </marker>
-          </defs>
-          <!-- 1(A16) -> 2(2홀 컬쳐랜드) -> 3(R02) -> 4(A14) -> 5(A17) -> 6(A33) -> 7(C02) -->
           <polyline
             points="55.4,32.5 29.0,91.5 39.4,44.0 49.3,44.8 69.3,29.2 38.8,9.0 15.1,79.5"
-            fill="none" stroke="#fde047" stroke-width="0.65" stroke-dasharray="1.4 0.8" stroke-linecap="round" stroke-linejoin="round" />
-          <polyline
-            points="55.4,32.5 29.0,91.5 39.4,44.0 49.3,44.8 69.3,29.2 38.8,9.0 15.1,79.5"
-            fill="none" stroke="#ef4444" stroke-width="0.32" stroke-dasharray="1.4 0.8" stroke-linecap="round" stroke-linejoin="round" />
+            fill="none" stroke="rgba(225, 29, 72, 0.55)" stroke-width="0.42" stroke-dasharray="1.1 0.7" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
         <div id="routeBadges"></div>
       </div>
     </div>
 
+    <!-- Bottom Quick Route Bar -->
     <div class="route-pill-bar">
       <span class="label">🏃 금요일 8시 루트:</span>
       <button class="r-chip" onclick="openModal('galaxy-lobby')">0. 로비 갤럭시(06:30)</button>
@@ -386,8 +544,9 @@
       <div class="controls">
         <div class="tabs">
           <button class="tab-btn active" onclick="filterCategory('all', this)">전체 보기</button>
+          <button class="tab-btn" onclick="filterCategory('starred', this)">★ 찜한 부스</button>
           <button class="tab-btn" onclick="filterCategory('tier1', this)">🔥 최우선</button>
-          <button class="tab-btn" onclick="filterCategory('bag', this)">🛍️ 대형 가방·카트</button>
+          <button class="tab-btn" onclick="filterCategory('bag', this)">🛍️ 가방·카트</button>
           <button class="tab-btn" onclick="filterCategory('raffle', this)">🏆 추첨·가챠</button>
           <button class="tab-btn" onclick="filterCategory('easy', this)">⚡ 간단 방문</button>
         </div>
@@ -405,12 +564,16 @@
     </div>
   </div>
 
-  <!-- Booth Detail Modal -->
+  <!-- Booth Detail Modal / Mobile Bottom Sheet -->
   <div id="modalBackdrop" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
     <div class="modal">
+      <div class="sheet-grabber"></div>
       <div class="modal-head">
         <span id="mCode" class="modal-code">A16</span>
-        <button class="btn" onclick="closeModal()">✕ 닫기</button>
+        <div style="display:flex; gap:6px;">
+          <button id="mStarBtn" class="star-btn" onclick="toggleStarFromModal()">☆ 찜하기</button>
+          <button class="btn" onclick="closeModal()">✕ 닫기</button>
+        </div>
       </div>
       <h2 id="mName">아주르 프로밀리아</h2>
       <p id="mSub" class="sub"></p>
@@ -450,7 +613,7 @@
         id: 'azur', code: 'A16', type: 't-hot', routeOrder: 1,
         left: 50.8, top: 28.5, width: 9.3, height: 8.1,
         title: 'A16 아주르 프로밀리아',
-        gift: '아비 원형가방 · 대형 트롤리가방<br>팝콘통·키링·L홀더·카드팩·풍선',
+        gift: '아비 원형가방 · 대형 트롤리가방<br>팝콘통·키링·L홀더·카드팩',
         image: 'azur_rewards.jpg',
         categories: ['tier1', 'bag', 'raffle'],
         sub: '넥슨 · 스탬프 랠리 & 추가 미션',
@@ -478,7 +641,7 @@
         id: 'r02', code: 'R02', type: 't-galaxy', compact: true, routeOrder: 3,
         left: 37.1, top: 40.9, width: 4.6, height: 6.3,
         title: 'R02 갤럭시',
-        gift: '일 3천개 웰컴굿즈<br>충전·Z폴드8',
+        gift: '일 3천개 웰컴<br>충전·Z폴드8',
         categories: ['tier1', 'raffle'],
         sub: 'A16에서 가장 가까운 리프레시존',
         freebies: ['방문 시 <b>웰컴 굿즈 일 3,000개 한정</b> 증정', '무료 스마트폰 충전 & 휴식 공간'],
@@ -558,7 +721,7 @@
         id: 'r01', code: 'R01', type: 't-galaxy', compact: true,
         left: 13.4, top: 63.1, width: 4.5, height: 6.3,
         title: 'R01 갤럭시',
-        gift: '일 3천개<br>웰컴굿즈·충전',
+        gift: '일 3천개<br>웰컴·충전',
         categories: ['tier1'],
         sub: '1~2홀 리프레시존',
         freebies: ['일 3,000개 한정 웰컴 굿즈 · 무료 충전 (R01~R03 동일 혜택)'],
@@ -569,7 +732,7 @@
         id: 'r03', code: 'R03', type: 't-galaxy', compact: true,
         left: 66.4, top: 65.2, width: 4.6, height: 6.3,
         title: 'R03 갤럭시',
-        gift: '일 3천개<br>웰컴굿즈·충전',
+        gift: '일 3천개<br>웰컴·충전',
         categories: ['tier1'],
         sub: '4홀 리프레시존',
         freebies: ['일 3,000개 한정 웰컴 굿즈 · 무료 충전 (R01~R03 동일 혜택)'],
@@ -823,9 +986,13 @@
     let isDragging = false, startX = 0, startY = 0;
     let overlayVisible = true, routeVisible = true;
     let activeModalId = null;
+    let mapFilter = 'all';
     let currentCategory = 'all';
-    const STORAGE_KEY = 'agf2026_checked_v5';
-    let doneSet = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'));
+
+    const DONE_KEY = 'agf2026_done_v6';
+    const STAR_KEY = 'agf2026_star_v6';
+    let doneSet = new Set(JSON.parse(localStorage.getItem(DONE_KEY) || '[]'));
+    let starSet = new Set(JSON.parse(localStorage.getItem(STAR_KEY) || '["azur","culture","r02"]'));
 
     const viewport = document.getElementById('viewport');
     const stage = document.getElementById('stage');
@@ -833,7 +1000,10 @@
     const overlayLayer = document.getElementById('overlayLayer');
     const routeSvg = document.getElementById('routeSvg');
     const routeBadges = document.getElementById('routeBadges');
-    const zoomLabel = document.getElementById('zoomLabel');
+
+    function updateStarChipCount() {
+      document.getElementById('starFilterChip').textContent = `★ 찜 ${starSet.size}`;
+    }
 
     function switchPage(page) {
       ['map', 'info', 'list'].forEach(p => {
@@ -851,7 +1021,6 @@
 
     function applyTransform() {
       stage.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
-      zoomLabel.textContent = Math.round(scale * 100) + '%';
     }
 
     function fitToScreen() {
@@ -915,20 +1084,86 @@
       btn.textContent = routeVisible ? '🚩 루트 선 ON' : '🚩 루트 선 OFF';
     }
 
+    function setMapFilter(cat, btn) {
+      mapFilter = cat;
+      document.querySelectorAll('#mapChipRow .filter-chip').forEach(c => c.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderOverlays();
+    }
+
+    function matchesMapFilter(b) {
+      if (mapFilter === 'all') return true;
+      if (mapFilter === 'starred') return starSet.has(b.id);
+      return b.categories && b.categories.includes(mapFilter);
+    }
+
     function renderOverlays() {
-      overlayLayer.innerHTML = BOOTHS.filter(b => !b.hiddenOnMap).map(b => `
-        <div class="booth-box ${b.type} ${b.compact ? 'compact' : ''} ${doneSet.has(b.id) ? 'done' : ''}"
-             style="left:${b.left}%; top:${b.top}%; width:${b.width}%; height:${b.height}%;"
-             onclick="openModal('${b.id}')">
-          <div class="b-title">${b.title}</div>
-          <div class="b-gift">${b.gift}</div>
-        </div>
-      `).join('');
+      updateStarChipCount();
+      overlayLayer.innerHTML = BOOTHS.filter(b => !b.hiddenOnMap).map(b => {
+        const isDim = !matchesMapFilter(b);
+        const isStar = starSet.has(b.id);
+        return `
+          <div class="booth-box ${b.type} ${b.compact ? 'compact' : ''} ${doneSet.has(b.id) ? 'done' : ''} ${isDim ? 'dim' : ''}"
+               style="left:${b.left}%; top:${b.top}%; width:${b.width}%; height:${b.height}%;"
+               onclick="openModal('${b.id}')">
+            ${isStar ? '<span class="star-pin">★</span>' : ''}
+            <div class="b-title">${b.title}</div>
+            <div class="b-gift">${b.gift}</div>
+          </div>
+        `;
+      }).join('');
 
       routeBadges.innerHTML = BOOTHS.filter(b => b.routeOrder).map(b => `
         <div class="route-badge" style="left:${b.left}%; top:${b.top}%;">${b.routeOrder}</div>
       `).join('');
     }
+
+    /* Map Search Autocomplete */
+    function onMapSearch() {
+      const input = document.getElementById('mapSearch');
+      const clearBtn = document.getElementById('searchClear');
+      const dd = document.getElementById('searchDropdown');
+      const q = input.value.trim().toLowerCase();
+      clearBtn.style.display = q ? 'block' : 'none';
+      if (!q) { dd.classList.remove('open'); return; }
+      const hits = BOOTHS.filter(b => {
+        const hay = (b.code + ' ' + b.title + ' ' + (b.sub || '') + ' ' + b.freebies.join(' ') + ' ' + b.raffle).toLowerCase();
+        return hay.includes(q);
+      }).slice(0, 8);
+      if (!hits.length) {
+        dd.innerHTML = `<div class="search-item" style="color:var(--muted)">검색 결과가 없습니다</div>`;
+      } else {
+        dd.innerHTML = hits.map(b => `
+          <div class="search-item" onclick="pickSearchResult('${b.id}')">
+            <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+              <span class="s-code">${b.code}</span>
+              <strong style="white-space:nowrap;">${b.title.replace(/<br>/g, ' ')}</strong>
+            </div>
+            <span class="s-gift">${b.gift ? b.gift.replace(/<br>/g, ' · ') : ''}</span>
+          </div>
+        `).join('');
+      }
+      dd.classList.add('open');
+    }
+
+    function clearMapSearch() {
+      document.getElementById('mapSearch').value = '';
+      document.getElementById('searchClear').style.display = 'none';
+      document.getElementById('searchDropdown').classList.remove('open');
+    }
+
+    function pickSearchResult(id) {
+      clearMapSearch();
+      const b = BOOTHS.find(x => x.id === id);
+      if (b && !b.hiddenOnMap) focusBooth(id);
+      else openModal(id);
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.search-wrap')) {
+        document.getElementById('searchDropdown').classList.remove('open');
+      }
+    });
 
     function focusBooth(id) {
       const b = BOOTHS.find(x => x.id === id);
@@ -939,7 +1174,7 @@
       const sh = stage.offsetHeight;
       const cx = ((b.left + b.width / 2) / 100) * sw;
       const cy = ((b.top + b.height / 2) / 100) * sh;
-      scale = 1.65;
+      scale = vw < 768 ? 1.2 : 1.65;
       tx = vw / 2 - cx * scale;
       ty = vh / 2 - cy * scale;
       applyTransform();
@@ -964,7 +1199,25 @@
       document.getElementById('mRaffle').innerHTML = b.raffle;
       document.getElementById('mTip').innerHTML = b.tip;
       document.getElementById('mCheck').checked = doneSet.has(id);
+      updateModalStarBtn();
       document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    function updateModalStarBtn() {
+      const btn = document.getElementById('mStarBtn');
+      const starred = starSet.has(activeModalId);
+      btn.classList.toggle('starred', starred);
+      btn.textContent = starred ? '★ 찜 완료' : '☆ 찜하기';
+    }
+
+    function toggleStarFromModal() {
+      if (!activeModalId) return;
+      if (starSet.has(activeModalId)) starSet.delete(activeModalId);
+      else starSet.add(activeModalId);
+      localStorage.setItem(STAR_KEY, JSON.stringify([...starSet]));
+      updateModalStarBtn();
+      renderOverlays();
+      renderCards();
     }
 
     function closeModal() { document.getElementById('modalBackdrop').classList.remove('open'); }
@@ -973,7 +1226,7 @@
       if (!activeModalId) return;
       if (document.getElementById('mCheck').checked) doneSet.add(activeModalId);
       else doneSet.delete(activeModalId);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify([...doneSet]));
+      localStorage.setItem(DONE_KEY, JSON.stringify([...doneSet]));
       renderOverlays();
       renderCards();
     }
@@ -981,7 +1234,7 @@
     function toggleDoneCard(id) {
       if (doneSet.has(id)) doneSet.delete(id);
       else doneSet.add(id);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify([...doneSet]));
+      localStorage.setItem(DONE_KEY, JSON.stringify([...doneSet]));
       renderOverlays();
       renderCards();
     }
@@ -997,19 +1250,19 @@
       const q = document.getElementById('searchInput').value.trim().toLowerCase();
       const grid = document.getElementById('cardGrid');
       const filtered = BOOTHS.filter(b => {
-        const matchCat = currentCategory === 'all' || (b.categories && b.categories.includes(currentCategory));
+        const matchCat = currentCategory === 'all' || (currentCategory === 'starred' ? starSet.has(b.id) : (b.categories && b.categories.includes(currentCategory)));
         const text = (b.title + ' ' + b.code + ' ' + (b.sub || '') + ' ' + b.freebies.join(' ') + ' ' + b.raffle).toLowerCase();
         return matchCat && (!q || text.includes(q));
       });
       grid.innerHTML = filtered.map(b => `
         <article class="card ${doneSet.has(b.id) ? 'done' : ''}">
           <div class="card-top">
-            <span class="card-code">${b.routeOrder ? '#' + b.routeOrder + ' · ' : ''}${b.code}</span>
+            <span class="card-code">${b.routeOrder ? '#' + b.routeOrder + ' · ' : ''}${b.code} ${starSet.has(b.id) ? '★' : ''}</span>
             ${!b.hiddenOnMap ? `<button class="btn" style="padding:4px 8px;" onclick="goMapAndFocus('${b.id}')">📍 지도 보기</button>` : ''}
           </div>
           <h3>${b.title.replace(/<br>/g, ' ')}</h3>
           <ul>${b.freebies.map(f => `<li>${f}</li>`).join('')}</ul>
-          <div style="font-size:12.5px; color:var(--gold);">🏆 ${b.raffle}</div>
+          <div style="font-size:13px; color:var(--gold);">🏆 ${b.raffle}</div>
           <div class="card-foot">
             <span>💡 ${b.tip}</span>
             <label class="check-label">
@@ -1035,4 +1288,3 @@
   </script>
 </body>
 </html>
-
