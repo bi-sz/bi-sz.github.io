@@ -447,7 +447,12 @@
       <button id="tab-list" class="nav-tab" onclick="switchPage('list')">📋 47개 원본표</button>
     </div>
 
-    <div id="mapTools" class="toolbar-group">
+    <div id="mapTools" class="toolbar-group" style="overflow:visible;">
+      <div class="search-wrap" style="width:230px;">
+        <input id="mapSearch" class="map-search" style="padding:6px 28px 6px 10px; font-size:12.5px; border-radius:8px; box-shadow:none;" type="text" placeholder="🔍 부스·경품 검색..." oninput="onMapSearch()" onfocus="onMapSearch()" />
+        <button id="searchClear" class="search-clear" onclick="clearMapSearch()">✕</button>
+        <div id="searchDropdown" class="search-dropdown"></div>
+      </div>
       <button id="toggleRouteBtn" class="btn gold-active" onclick="toggleRoute()">🚩 루트 선 ON</button>
       <button id="toggleOverlayBtn" class="btn active" onclick="toggleOverlay()">🏷️ 부스명 ON</button>
     </div>
@@ -455,23 +460,6 @@
 
   <!-- PAGE 1: Fullscreen Map -->
   <div id="page-map" class="page active">
-    <!-- Floating Search + Filter Chips (agf-map style) -->
-    <div class="map-hud-top">
-      <div class="search-wrap">
-        <input id="mapSearch" class="map-search" type="text" placeholder="🔍 부스 번호, 게임명, 경품 검색 (예: A16, 트롤리, 스위치2)" oninput="onMapSearch()" onfocus="onMapSearch()" />
-        <button id="searchClear" class="search-clear" onclick="clearMapSearch()">✕</button>
-        <div id="searchDropdown" class="search-dropdown"></div>
-      </div>
-      <div class="chip-row" id="mapChipRow">
-        <button class="filter-chip active" onclick="setMapFilter('all', this)">전체</button>
-        <button id="starFilterChip" class="filter-chip star-chip" onclick="setMapFilter('starred', this)">★ 찜 0</button>
-        <button class="filter-chip" onclick="setMapFilter('tier1', this)">🔥 최우선</button>
-        <button class="filter-chip" onclick="setMapFilter('bag', this)">🛍️ 가방·카트</button>
-        <button class="filter-chip" onclick="setMapFilter('raffle', this)">🏆 추첨·가챠</button>
-        <button class="filter-chip" onclick="setMapFilter('easy', this)">⚡ 간단 방문</button>
-      </div>
-    </div>
-
     <!-- Floating Zoom HUD (Bottom-Right) -->
     <div class="zoom-hud">
       <button class="z-btn" onclick="zoomBy(1.25)" title="확대">＋</button>
@@ -1115,7 +1103,8 @@
     const routeBadges = document.getElementById('routeBadges');
 
     function updateStarChipCount() {
-      document.getElementById('starFilterChip').textContent = `★ 찜 ${starSet.size}`;
+      const el = document.getElementById('starFilterChip');
+      if (el) el.textContent = `★ 찜 ${starSet.size}`;
     }
 
     function switchPage(page) {
